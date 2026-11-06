@@ -1,0 +1,205 @@
+package com.ebrar.cvhazirlama;
+
+import android.content.ContentValues;
+import android.content.Intent;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.os.Environment;
+import android.provider.MediaStore;
+import android.widget.Button;
+import android.widget.LinearLayout;
+import android.widget.ProgressBar;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.FileProvider;
+
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.OutputStream;
+
+public class PreviewActivity extends AppCompatActivity {
+
+    private CvModel cv;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_preview);
+
+        if (getSupportActionBar() != null) {
+            getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+            getSupportActionBar().setTitle("CV Önizleme ve PDF");
+        }
+
+        cv = (CvModel) getIntent().getSerializableExtra("cv_data");
+        if (cv == null) {
+            cv = new CvModel();
+        }
+
+        onizlemeyiDoldur();
+
+        Button btnDuzenle = findViewById(R.id.btnDuzenle);
+        Button btnPdfIndir = findViewById(R.id.btnPdfIndir);
+        Button btnPdfPaylas = findViewById(R.id.btnPdfPaylas);
+
+        btnDuzenle.setOnClickListener(v -> finish());
+        btnPdfIndir.setOnClickListener(v -> pdfIndirilenlereKaydet());
+        btnPdfPaylas.setOnClickListener(v -> pdfPaylas());
+    }
+
+    private void onizlemeyiDoldur() {
+        int temaRengi = PdfGenerator.getirTemaRengi(cv.sablonIndex);
+
+        // Skor ve Şablon Etiketi
+        TextView tvSkorBaslik = findViewById(R.id.tvSkorBaslik);
+        TextView tvSablonEtiket = findViewById(R.id.tvSablonEtiket);
+        ProgressBar pbSkor = findViewById(R.id.pbSkor);
+        TextView tvSkorOneri = findViewById(R.id.tvSkorOneri);
+
+        int skor = cv.hesaplaCvSkoru();
+        tvSkorBaslik.setText("CV Tamamlanma ve Kalite Skoru: %" + skor);
+        pbSkor.setProgress(skor);
+        tvSkorOneri.setText(cv.getirSkorOnerisi());
+
+        String[] sablonlar = {"Klasik Mavi", "Modern Turkuaz", "Akademik Bordo"};
+        int idx = (cv.sablonIndex >= 0 && cv.sablonIndex < sablonlar.length) ? cv.sablonIndex : 0;
+        tvSablonEtiket.setText(sablonlar[idx]);
+        tvSablonEtiket.setTextColor(temaRengi);
+
+        // CV Kağıdı Üst Başlık ve Tema Renkleri
+        LinearLayout layoutCvHeader = findViewById(R.id.layoutCvHeader);
+        layoutCvHeader.setBackgroundColor(temaRengi);
+
+        TextView tvHeaderOzet = findViewById(R.id.tvHeaderOzet);
+        TextView tvHeaderEgitim = findViewById(R.id.tvHeaderEgitim);
+        TextView tvHeaderDeneyim = findViewById(R.id.tvHeaderDeneyim);
+        TextView tvHeaderProjeler = findViewById(R.id.tvHeaderProjeler);
+        TextView tvHeaderYetenekler = findViewById(R.id.tvHeaderYetenekler);
+
+        tvHeaderOzet.setTextColor(temaRengi);
+        tvHeaderEgitim.setTextColor(temaRengi);
+        tvHeaderDeneyim.setTextColor(temaRengi);
+        tvHeaderProjeler.setTextColor(temaRengi);
+        tvHeaderYetenekler.setTextColor(temaRengi);
+
+        // İçerik Alanları
+        TextView tvCvAdSoyad = findViewById(R.id.tvCvAdSoyad);
+        TextView tvCvUnvan = findViewById(R.id.tvCvUnvan);
+        TextView tvCvIletisim = findViewById(R.id.tvCvIletisim);
+        TextView tvCvOzet = findViewById(R.id.tvCvOzet);
+        TextView tvCvEgitim = findViewById(R.id.tvCvEgitim);
+        TextView tvCvDeneyim = findViewById(R.id.tvCvDeneyim);
+        TextView tvCvProjeler = findViewById(R.id.tvCvProjeler);
+        TextView tvCvYetenekler = findViewById(R.id.tvCvYetenekler);
+
+        tvCvAdSoyad.setText(cv.adSoyad.toUpperCase());
+        String unvanMetni = cv.unvan.isEmpty() ? "Bilgisayar Mühendisi" : cv.unvan;
+        if (!cv.calismaTipi.isEmpty()) {
+            unvanMetni += " • " + cv.calismaTipi;
+        }
+        tvCvUnvan.setText(unvanMetni);
+
+        StringBuilder iletisim = new StringBuilder();
+        iletisim.append(cv.email).append(" | ").append(cv.telefon);
+        if (!cv.konum.isEmpty()) iletisim.append(" | ").append(cv.konum);
+        if (!cv.linkler.isEmpty()) iletisim.append("\n").append(cv.linkler);
+        tvCvIletisim.setText(iletisim.toString());
+
+        tvCvOzet.setText(cv.ozet.isEmpty() ? "Belirtilmedi." : cv.ozet);
+
+        StringBuilder egitim = new StringBuilder();
+        egitim.append(cv.okul).append(" (").append(cv.egitimSeviyesi).append(")");
+        if (!cv.bolum.isEmpty()) egitim.append("\nBölüm: ").append(cv.bolum);
+        if (!cv.mezuniyetYili.isEmpty()) egitim.append(" | Dönem: ").append(cv.mezuniyetYili);
+        if (!cv.gano.isEmpty()) egitim.append(" | GANO: ").append(cv.gano);
+        tvCvEgitim.setText(egitim.toString());
+
+        if (cv.deneyimKurum.isEmpty() && cv.deneyimAciklama.isEmpty()) {
+            tvCvDeneyim.setText("Henüz iş veya staj deneyimi eklenmedi.");
+        } else {
+            StringBuilder deneyim = new StringBuilder();
+            if (!cv.deneyimPozisyon.isEmpty()) deneyim.append(cv.deneyimPozisyon);
+            if (!cv.deneyimKurum.isEmpty()) {
+                if (deneyim.length() > 0) deneyim.append(" - ");
+                deneyim.append(cv.deneyimKurum);
+            }
+            if (!cv.deneyimSure.isEmpty()) deneyim.append(" (").append(cv.deneyimSure).append(")");
+            if (!cv.deneyimAciklama.isEmpty()) deneyim.append("\n").append(cv.deneyimAciklama);
+            tvCvDeneyim.setText(deneyim.toString());
+        }
+
+        tvCvProjeler.setText(cv.projeler.isEmpty() ? "Henüz proje veya sertifika eklenmedi." : cv.projeler);
+
+        StringBuilder yetenekDil = new StringBuilder();
+        yetenekDil.append("Teknik Yetenekler: ").append(cv.yetenekler.isEmpty() ? "Belirtilmedi" : cv.yetenekler);
+        if (!cv.yabanciDil.isEmpty()) {
+            yetenekDil.append("\nYabancı Dil: ").append(cv.yabanciDil);
+        }
+        tvCvYetenekler.setText(yetenekDil.toString());
+    }
+
+    private void pdfIndirilenlereKaydet() {
+        String temizIsim = cv.adSoyad.replaceAll("[^a-zA-Z0-9ğüşıöçĞÜŞİÖÇ]", "_");
+        if (temizIsim.isEmpty()) temizIsim = "Ozgecmis";
+        String dosyaAdi = "CV_" + temizIsim + "_" + System.currentTimeMillis() + ".pdf";
+
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                ContentValues values = new ContentValues();
+                values.put(MediaStore.MediaColumns.DISPLAY_NAME, dosyaAdi);
+                values.put(MediaStore.MediaColumns.MIME_TYPE, "application/pdf");
+                values.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
+
+                Uri uri = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
+                if (uri != null) {
+                    try (OutputStream os = getContentResolver().openOutputStream(uri)) {
+                        if (os != null) {
+                            PdfGenerator.olusturPdf(cv, os);
+                        }
+                    }
+                    Toast.makeText(this, "PDF İndirilenler (Downloads) klasörüne kaydedildi:\n" + dosyaAdi, Toast.LENGTH_LONG).show();
+                }
+            } else {
+                File pdfDir = new File(getExternalFilesDir(Environment.DIRECTORY_DOCUMENTS), "CV_PDFs");
+                if (!pdfDir.exists()) pdfDir.mkdirs();
+                File pdfFile = new File(pdfDir, dosyaAdi);
+                try (FileOutputStream fos = new FileOutputStream(pdfFile)) {
+                    PdfGenerator.olusturPdf(cv, fos);
+                }
+                Toast.makeText(this, "PDF kaydedildi:\n" + pdfFile.getAbsolutePath(), Toast.LENGTH_LONG).show();
+            }
+        } catch (Exception e) {
+            Toast.makeText(this, "PDF kaydedilirken hata oluştu: " + e.getMessage(), Toast.LENGTH_LONG).show();
+        }
+    }
+
+    private void pdfPaylas() {
+        try {
+            File pdfFile = PdfGenerator.olusturGeciciPdfDosyasi(getCacheDir(), cv);
+            Uri uri = FileProvider.getUriForFile(
+                    this,
+                    getPackageName() + ".fileprovider",
+                    pdfFile
+            );
+
+            Intent shareIntent = new Intent(Intent.ACTION_SEND);
+            shareIntent.setType("application/pdf");
+            shareIntent.putExtra(Intent.EXTRA_STREAM, uri);
+            shareIntent.putExtra(Intent.EXTRA_SUBJECT, cv.adSoyad + " - CV / Özgeçmiş");
+            shareIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+
+            startActivity(Intent.createChooser(shareIntent, "CV PDF Dosyasını Paylaş / Görüntüle"));
+        } catch (Exception e) {
+            Toast.makeText(this, "PDF paylaşılırken hata oluştu: " + e.getMessage(), Toast.LENGTH_LONG).show();
+        }
+    }
+
+    @Override
+    public boolean onSupportNavigateUp() {
+        finish();
+        return true;
+    }
+}

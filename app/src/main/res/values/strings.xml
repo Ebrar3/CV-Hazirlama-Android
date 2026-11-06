@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">CV Hazırlama</string>
+    <string-array name="sablon_listesi">
+        <item>Klasik Mavi (Kurumsal)</item>
+        <item>Modern Turkuaz (Teknoloji)</item>
+        <item>Akademik Bordo (Minimal)</item>
+    </string-array>
+    <string-array name="egitim_seviyeleri">
+        <item>Lisans</item>
+        <item>Yüksek Lisans</item>
+        <item>Ön Lisans</item>
+        <item>Doktora</item>
+        <item>Lise</item>
+    </string-array>
+</resources>
