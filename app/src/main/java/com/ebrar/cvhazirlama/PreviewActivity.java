@@ -2,12 +2,16 @@ package com.ebrar.cvhazirlama;
 
 import android.content.ContentValues;
 import android.content.Intent;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
 import android.provider.MediaStore;
+import android.view.View;
 import android.widget.Button;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
@@ -34,7 +38,13 @@ public class PreviewActivity extends AppCompatActivity {
             getSupportActionBar().setTitle("CV Önizleme ve PDF");
         }
 
-        cv = (CvModel) getIntent().getSerializableExtra("cv_data");
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            cv = getIntent().getSerializableExtra("cv_data", CvModel.class);
+        } else {
+            @SuppressWarnings("deprecation")
+            CvModel ekstra = (CvModel) getIntent().getSerializableExtra("cv_data");
+            cv = ekstra;
+        }
         if (cv == null) {
             cv = new CvModel();
         }
@@ -73,17 +83,43 @@ public class PreviewActivity extends AppCompatActivity {
         LinearLayout layoutCvHeader = findViewById(R.id.layoutCvHeader);
         layoutCvHeader.setBackgroundColor(temaRengi);
 
+        // Avatar veya Monogram Baş Harf
+        ImageView ivCvAvatar = findViewById(R.id.ivCvAvatar);
+        Bitmap avatarBmp = null;
+        if (cv.fotoYolu != null && !cv.fotoYolu.isEmpty()) {
+            File f = new File(cv.fotoYolu);
+            if (f.exists()) {
+                avatarBmp = BitmapFactory.decodeFile(cv.fotoYolu);
+            }
+        }
+        if (avatarBmp == null) {
+            avatarBmp = CvBadgeGenerator.olusturBasHarfAvatari(cv.adSoyad, 160, temaRengi);
+        }
+        ivCvAvatar.setImageBitmap(avatarBmp);
+
+        // Dijital Doğrulama Karekodu (Matrix Badge)
+        ImageView ivCvKarekod = findViewById(R.id.ivCvKarekod);
+        if (cv.karekodGoster) {
+            ivCvKarekod.setVisibility(View.VISIBLE);
+            Bitmap qrBmp = CvBadgeGenerator.olusturDijitalKarekod(cv.getirKarekodVerisi(), 160, temaRengi);
+            ivCvKarekod.setImageBitmap(qrBmp);
+        } else {
+            ivCvKarekod.setVisibility(View.GONE);
+        }
+
         TextView tvHeaderOzet = findViewById(R.id.tvHeaderOzet);
         TextView tvHeaderEgitim = findViewById(R.id.tvHeaderEgitim);
         TextView tvHeaderDeneyim = findViewById(R.id.tvHeaderDeneyim);
         TextView tvHeaderProjeler = findViewById(R.id.tvHeaderProjeler);
         TextView tvHeaderYetenekler = findViewById(R.id.tvHeaderYetenekler);
+        TextView tvHeaderReferanslar = findViewById(R.id.tvHeaderReferanslar);
 
         tvHeaderOzet.setTextColor(temaRengi);
         tvHeaderEgitim.setTextColor(temaRengi);
         tvHeaderDeneyim.setTextColor(temaRengi);
         tvHeaderProjeler.setTextColor(temaRengi);
         tvHeaderYetenekler.setTextColor(temaRengi);
+        tvHeaderReferanslar.setTextColor(temaRengi);
 
         // İçerik Alanları
         TextView tvCvAdSoyad = findViewById(R.id.tvCvAdSoyad);
@@ -94,6 +130,7 @@ public class PreviewActivity extends AppCompatActivity {
         TextView tvCvDeneyim = findViewById(R.id.tvCvDeneyim);
         TextView tvCvProjeler = findViewById(R.id.tvCvProjeler);
         TextView tvCvYetenekler = findViewById(R.id.tvCvYetenekler);
+        TextView tvCvReferanslar = findViewById(R.id.tvCvReferanslar);
 
         tvCvAdSoyad.setText(cv.adSoyad.toUpperCase());
         String unvanMetni = cv.unvan.isEmpty() ? "Bilgisayar Mühendisi" : cv.unvan;
@@ -139,6 +176,10 @@ public class PreviewActivity extends AppCompatActivity {
             yetenekDil.append("\nYabancı Dil: ").append(cv.yabanciDil);
         }
         tvCvYetenekler.setText(yetenekDil.toString());
+
+        tvCvReferanslar.setText(cv.referanslar.isEmpty()
+                ? "Talep edilmesi halinde referans bilgileri paylaşılacaktır."
+                : cv.referanslar);
     }
 
     private void pdfIndirilenlereKaydet() {

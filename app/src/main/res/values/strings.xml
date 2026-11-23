@@ -1,6 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">CV Hazırlama</string>
+    <string-array name="cv_profilleri">
+        <item>Profil 1: Genel / Mobil Geliştirici CV</item>
+        <item>Profil 2: Yapay Zeka &amp; Veri Bilimi CV</item>
+        <item>Profil 3: Akademik / Staj Başvurusu CV</item>
+    </string-array>
     <string-array name="sablon_listesi">
         <item>Klasik Mavi (Kurumsal)</item>
         <item>Modern Turkuaz (Teknoloji)</item>

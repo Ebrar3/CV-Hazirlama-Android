@@ -2,32 +2,54 @@ package com.ebrar.cvhazirlama;
 
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.net.Uri;
 import android.os.Bundle;
+import android.view.View;
+import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.EditText;
+import android.widget.ImageView;
 import android.widget.RadioButton;
 import android.widget.RadioGroup;
 import android.widget.Spinner;
 import android.widget.Toast;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
 
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
 
 public class MainActivity extends AppCompatActivity {
 
-    private static final String PREFS_NAME = "CvTaslakPrefs";
+    private static final String PREFS_BASE_NAME = "CvTaslakPrefs_Profil_";
 
+    private Spinner spProfilSecimi;
+    private ImageView ivProfilFoto;
     private EditText etAdSoyad, etUnvan, etEmail, etTelefon, etKonum, etLinkler, etOzet;
     private Spinner spEgitimSeviyesi, spSablon;
     private EditText etOkul, etBolum, etMezuniyetYili, etGano;
-    private EditText etDeneyimKurum, etDeneyimPozisyon, etDeneyimSure, etDeneyimAciklama, etProjeler;
-    private CheckBox cbJava, cbAndroid, cbPython, cbSqlGit;
+    private EditText etDeneyimKurum, etDeneyimPozisyon, etDeneyimSure, etDeneyimAciklama, etProjeler, etReferanslar;
+    private CheckBox cbJava, cbAndroid, cbPython, cbSqlGit, cbKarekodGoster;
     private EditText etEkYetenekler, etYabanciDil;
     private RadioGroup rgCalismaTipi;
+
+    private int aktifProfilIndex = 0;
+    private String aktifFotoYolu = "";
+    private boolean profilDegisimiYukleniyor = false;
+
+    private final ActivityResultLauncher<String> fotoSeciciLauncher = registerForActivityResult(
+            new ActivityResultContracts.GetContent(),
+            this::secilenFotografiKaydetVeGoster
+    );
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -36,28 +58,42 @@ public class MainActivity extends AppCompatActivity {
 
         bilesenleriBagla();
         spinnerlariHazirla();
-        taslakYukle();
+        taslakYukle(aktifProfilIndex);
 
+        Button btnFotoSec = findViewById(R.id.btnFotoSec);
+        Button btnFotoKaldir = findViewById(R.id.btnFotoKaldir);
         Button btnOrnekDoldur = findViewById(R.id.btnOrnekDoldur);
         Button btnTemizle = findViewById(R.id.btnTemizle);
         Button btnOnizleVeOlustur = findViewById(R.id.btnOnizleVeOlustur);
 
+        btnFotoSec.setOnClickListener(v -> fotoSeciciLauncher.launch("image/*"));
+
+        btnFotoKaldir.setOnClickListener(v -> {
+            aktifFotoYolu = "";
+            guncelleProfilFotoGorunumu();
+            taslakKaydet(aktifProfilIndex);
+            Toast.makeText(this, "Profil fotoğrafı kaldırıldı.", Toast.LENGTH_SHORT).show();
+        });
+
         btnOrnekDoldur.setOnClickListener(v -> {
-            ornekVeriDoldur();
-            taslakKaydet();
-            Toast.makeText(this, "Örnek CV verileri dolduruldu!", Toast.LENGTH_SHORT).show();
+            ornekVeriDoldur(aktifProfilIndex);
+            taslakKaydet(aktifProfilIndex);
+            Toast.makeText(this, "Seçili profil için örnek CV verileri dolduruldu!", Toast.LENGTH_SHORT).show();
         });
 
         btnTemizle.setOnClickListener(v -> {
             formuTemizle();
-            taslakKaydet();
-            Toast.makeText(this, "Form temizlendi.", Toast.LENGTH_SHORT).show();
+            taslakKaydet(aktifProfilIndex);
+            Toast.makeText(this, "Aktif profil formu temizlendi.", Toast.LENGTH_SHORT).show();
         });
 
         btnOnizleVeOlustur.setOnClickListener(v -> cvOnizlemeyeGec());
     }
 
     private void bilesenleriBagla() {
+        spProfilSecimi = findViewById(R.id.spProfilSecimi);
+        ivProfilFoto = findViewById(R.id.ivProfilFoto);
+
         etAdSoyad = findViewById(R.id.etAdSoyad);
         etUnvan = findViewById(R.id.etUnvan);
         etEmail = findViewById(R.id.etEmail);
@@ -77,11 +113,14 @@ public class MainActivity extends AppCompatActivity {
         etDeneyimSure = findViewById(R.id.etDeneyimSure);
         etDeneyimAciklama = findViewById(R.id.etDeneyimAciklama);
         etProjeler = findViewById(R.id.etProjeler);
+        etReferanslar = findViewById(R.id.etReferanslar);
 
         cbJava = findViewById(R.id.cbJava);
         cbAndroid = findViewById(R.id.cbAndroid);
         cbPython = findViewById(R.id.cbPython);
         cbSqlGit = findViewById(R.id.cbSqlGit);
+        cbKarekodGoster = findViewById(R.id.cbKarekodGoster);
+
         etEkYetenekler = findViewById(R.id.etEkYetenekler);
         etYabanciDil = findViewById(R.id.etYabanciDil);
         rgCalismaTipi = findViewById(R.id.rgCalismaTipi);
@@ -89,6 +128,30 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void spinnerlariHazirla() {
+        ArrayAdapter<CharSequence> profilAdapter = ArrayAdapter.createFromResource(
+                this, R.array.cv_profilleri, android.R.layout.simple_spinner_item);
+        profilAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        spProfilSecimi.setAdapter(profilAdapter);
+
+        spProfilSecimi.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                if (profilDegisimiYukleniyor || position == aktifProfilIndex) {
+                    return;
+                }
+                taslakKaydet(aktifProfilIndex);
+                aktifProfilIndex = position;
+                taslakYukle(aktifProfilIndex);
+                Toast.makeText(MainActivity.this,
+                        parent.getItemAtPosition(position).toString() + " yüklendi.",
+                        Toast.LENGTH_SHORT).show();
+            }
+
+            @Override
+            public void onNothingSelected(AdapterView<?> parent) {
+            }
+        });
+
         ArrayAdapter<CharSequence> egitimAdapter = ArrayAdapter.createFromResource(
                 this, R.array.egitim_seviyeleri, android.R.layout.simple_spinner_item);
         egitimAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
@@ -98,6 +161,46 @@ public class MainActivity extends AppCompatActivity {
                 this, R.array.sablon_listesi, android.R.layout.simple_spinner_item);
         sablonAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         spSablon.setAdapter(sablonAdapter);
+    }
+
+    private void secilenFotografiKaydetVeGoster(Uri uri) {
+        if (uri == null) return;
+        try (InputStream is = getContentResolver().openInputStream(uri)) {
+            Bitmap hamBitmap = BitmapFactory.decodeStream(is);
+            if (hamBitmap == null) return;
+
+            Bitmap dairesel = CvBadgeGenerator.olusturDaireselFotograf(hamBitmap, 260);
+            File fotoDir = new File(getFilesDir(), "avatars");
+            if (!fotoDir.exists()) {
+                fotoDir.mkdirs();
+            }
+            File hedefDosya = new File(fotoDir, "avatar_profil_" + aktifProfilIndex + ".png");
+            try (FileOutputStream fos = new FileOutputStream(hedefDosya)) {
+                dairesel.compress(Bitmap.CompressFormat.PNG, 95, fos);
+            }
+            aktifFotoYolu = hedefDosya.getAbsolutePath();
+            ivProfilFoto.setImageBitmap(dairesel);
+            taslakKaydet(aktifProfilIndex);
+            Toast.makeText(this, "Profil fotoğrafı eklendi!", Toast.LENGTH_SHORT).show();
+        } catch (Exception e) {
+            Toast.makeText(this, "Fotoğraf yüklenemedi: " + e.getMessage(), Toast.LENGTH_LONG).show();
+        }
+    }
+
+    private void guncelleProfilFotoGorunumu() {
+        if (aktifFotoYolu != null && !aktifFotoYolu.isEmpty()) {
+            File f = new File(aktifFotoYolu);
+            if (f.exists()) {
+                Bitmap bmp = BitmapFactory.decodeFile(aktifFotoYolu);
+                if (bmp != null) {
+                    ivProfilFoto.setImageBitmap(bmp);
+                    return;
+                }
+            }
+        }
+        String adSoyad = etAdSoyad.getText().toString().trim();
+        int renk = PdfGenerator.getirTemaRengi(spSablon.getSelectedItemPosition());
+        ivProfilFoto.setImageBitmap(CvBadgeGenerator.olusturBasHarfAvatari(adSoyad, 160, renk));
     }
 
     private void cvOnizlemeyeGec() {
@@ -127,7 +230,7 @@ public class MainActivity extends AppCompatActivity {
             return;
         }
 
-        taslakKaydet();
+        taslakKaydet(aktifProfilIndex);
 
         CvModel cv = modeliOlustur();
         Intent intent = new Intent(MainActivity.this, PreviewActivity.class);
@@ -156,6 +259,7 @@ public class MainActivity extends AppCompatActivity {
         cv.deneyimSure = etDeneyimSure.getText().toString().trim();
         cv.deneyimAciklama = etDeneyimAciklama.getText().toString().trim();
         cv.projeler = etProjeler.getText().toString().trim();
+        cv.referanslar = etReferanslar.getText().toString().trim();
 
         List<String> secilenYetenekler = new ArrayList<>();
         if (cbJava.isChecked()) secilenYetenekler.add("Java / Kotlin");
@@ -176,42 +280,82 @@ public class MainActivity extends AppCompatActivity {
             cv.calismaTipi = rb.getText().toString();
         }
 
+        cv.fotoYolu = aktifFotoYolu;
+        cv.karekodGoster = cbKarekodGoster.isChecked();
         cv.sablonIndex = spSablon.getSelectedItemPosition();
         return cv;
     }
 
-    private void ornekVeriDoldur() {
+    private void ornekVeriDoldur(int profilIndex) {
         etAdSoyad.setText("Ebrar");
-        etUnvan.setText("Bilgisayar Mühendisi Adayı & Mobil Geliştirici");
         etEmail.setText("ebrar@ankara.edu.tr");
         etTelefon.setText("+90 555 123 45 67");
         etKonum.setText("Ankara, Türkiye");
         etLinkler.setText("github.com/Ebrar3 | linkedin.com/in/ebrar");
-        etOzet.setText("Ankara Üniversitesi Bilgisayar Mühendisliği bölümünde öğrenim gören, Android mobil uygulama geliştirme, nesne yönelimli programlama ve yazılım mühendisliği alanlarında projeler geliştiren tutkulu mühendis adayı.");
 
         spEgitimSeviyesi.setSelection(0); // Lisans
         etOkul.setText("Ankara Üniversitesi");
         etBolum.setText("Bilgisayar Mühendisliği");
         etMezuniyetYili.setText("2023 - 2027");
         etGano.setText("3.45 / 4.00");
-
-        etDeneyimKurum.setText("Teknokent Yazılım A.Ş.");
-        etDeneyimPozisyon.setText("Yazılım Stajyeri");
-        etDeneyimSure.setText("Temmuz 2026 - Eylül 2026");
-        etDeneyimAciklama.setText("• Android SDK ve Java kullanılarak kurumsal mobil uygulama ekranları geliştirildi.\n• REST API entegrasyonu, PDF raporlama ve Git versiyon kontrol süreçlerinde aktif rol alındı.");
-
-        etProjeler.setText("• İnteraktif CV & Özgeçmiş Hazırlama Android Uygulaması (Java, PdfDocument, Canvas)\n• Kampüs Yemekhane & Bildirim Otomasyon Sistemi (Python, Mobil)");
-
-        cbJava.setChecked(true);
-        cbAndroid.setChecked(true);
-        cbPython.setChecked(true);
-        cbSqlGit.setChecked(true);
-        etEkYetenekler.setText("REST API, Material Design, Veri Yapıları ve Algoritmalar");
         etYabanciDil.setText("İngilizce (B2 - İleri Orta)");
-        rgCalismaTipi.check(R.id.rbTamZamanli);
+        etReferanslar.setText("• Dr. Öğr. Üyesi Refik SAMET - Ankara Üniversitesi Bilgisayar Mühendisliği Bölümü\n• Talep edilmesi halinde ek kurumsal referanslar paylaşılacaktır.");
+        cbKarekodGoster.setChecked(true);
+
+        if (profilIndex == 1) {
+            // Profil 2: Yapay Zeka & Veri Bilimi
+            etUnvan.setText("Yapay Zeka & Makine Öğrenmesi Mühendis Adayı");
+            etOzet.setText("Veri bilimi, derin öğrenme ve doğal dil işleme modellerinin geliştirilmesi üzerine odaklanan, Python ekosisteminde uçtan uca yapay zeka çözümleri üreten Bilgisayar Mühendisliği öğrencisi.");
+            etDeneyimKurum.setText("Yapay Zeka Araştırma Laboratuvarı");
+            etDeneyimPozisyon.setText("Ar-Ge Stajyeri");
+            etDeneyimSure.setText("Temmuz 2026 - Eylül 2026");
+            etDeneyimAciklama.setText("• Türkçe metin sınıflandırma ve veri ön işleme boru hatları (pipeline) geliştirildi.\n• Model doğruluk metrikleri %14 iyileştirilerek REST servis olarak sunuldu.");
+            etProjeler.setText("• Akıllı Kampüs Veri Analizi ve Tahminleme Sistemi (Python, Pandas, Scikit-Learn)\n• İnteraktif CV & Özgeçmiş Kalite Skoru Algoritması");
+            cbJava.setChecked(false);
+            cbAndroid.setChecked(false);
+            cbPython.setChecked(true);
+            cbSqlGit.setChecked(true);
+            etEkYetenekler.setText("PyTorch, TensorFlow, Veri Analizi, FastAPI, Docker");
+            rgCalismaTipi.check(R.id.rbHibrit);
+            spSablon.setSelection(1); // Modern Turkuaz
+        } else if (profilIndex == 2) {
+            // Profil 3: Akademik / Staj Başvurusu
+            etUnvan.setText("Bilgisayar Mühendisliği Lisans Öğrencisi");
+            etOzet.setText("Ankara Üniversitesi Bilgisayar Mühendisliği bölümünde algoritma tasarımı, mobil sistemler ve yazılım mühendisliği temellerini güçlü akademik başarı ile sürdüren mühendis adayı.");
+            etDeneyimKurum.setText("Ankara Üniversitesi Bilgisayar Topluluğu");
+            etDeneyimPozisyon.setText("Proje Ekip Üyesi");
+            etDeneyimSure.setText("2025 - 2026");
+            etDeneyimAciklama.setText("• Öğrenci projeleri kapsamında mobil ve web tabanlı kampüs otomasyon araçları geliştirildi.\n• Teknik eğitim ve algoritma çalışma grupları koordine edildi.");
+            etProjeler.setText("• BLM4551 İnteraktif CV Hazırlama Android Uygulaması (Java, Android SDK)\n• Kampüs Yemekhane Bildirim Botu (Python)");
+            cbJava.setChecked(true);
+            cbAndroid.setChecked(true);
+            cbPython.setChecked(true);
+            cbSqlGit.setChecked(true);
+            etEkYetenekler.setText("Nesne Yönelimli Programlama, Veri Yapıları, Algoritmalar, LaTeX");
+            rgCalismaTipi.check(R.id.rbStajyer);
+            spSablon.setSelection(2); // Akademik Bordo
+        } else {
+            // Profil 1: Genel / Mobil Geliştirici
+            etUnvan.setText("Bilgisayar Mühendisi Adayı & Mobil Geliştirici");
+            etOzet.setText("Ankara Üniversitesi Bilgisayar Mühendisliği bölümünde öğrenim gören, Android mobil uygulama geliştirme, nesne yönelimli programlama ve yazılım mühendisliği alanlarında projeler geliştiren tutkulu mühendis adayı.");
+            etDeneyimKurum.setText("Teknokent Yazılım A.Ş.");
+            etDeneyimPozisyon.setText("Mobil Yazılım Stajyeri");
+            etDeneyimSure.setText("Temmuz 2026 - Eylül 2026");
+            etDeneyimAciklama.setText("• Android SDK ve Java kullanılarak kurumsal mobil uygulama ekranları geliştirildi.\n• Vektörel PDF raporlama, yerel veri yönetimi ve Git versiyon kontrol süreçlerinde aktif rol alındı.");
+            etProjeler.setText("• İnteraktif CV & Özgeçmiş Hazırlama Android Uygulaması (Java, PdfDocument, Canvas)\n• Kampüs Yemekhane & Bildirim Otomasyon Sistemi (Mobil & Python)");
+            cbJava.setChecked(true);
+            cbAndroid.setChecked(true);
+            cbPython.setChecked(true);
+            cbSqlGit.setChecked(true);
+            etEkYetenekler.setText("REST API, Material Design, Veri Yapıları ve Algoritmalar");
+            rgCalismaTipi.check(R.id.rbTamZamanli);
+            spSablon.setSelection(0); // Klasik Mavi
+        }
+        guncelleProfilFotoGorunumu();
     }
 
     private void formuTemizle() {
+        aktifFotoYolu = "";
         etAdSoyad.setText("");
         etUnvan.setText("");
         etEmail.setText("");
@@ -229,18 +373,21 @@ public class MainActivity extends AppCompatActivity {
         etDeneyimSure.setText("");
         etDeneyimAciklama.setText("");
         etProjeler.setText("");
+        etReferanslar.setText("");
         cbJava.setChecked(false);
         cbAndroid.setChecked(false);
         cbPython.setChecked(false);
         cbSqlGit.setChecked(false);
+        cbKarekodGoster.setChecked(true);
         etEkYetenekler.setText("");
         etYabanciDil.setText("");
         rgCalismaTipi.check(R.id.rbTamZamanli);
         spSablon.setSelection(0);
+        guncelleProfilFotoGorunumu();
     }
 
-    private void taslakKaydet() {
-        SharedPreferences prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
+    private void taslakKaydet(int profilIndex) {
+        SharedPreferences prefs = getSharedPreferences(PREFS_BASE_NAME + profilIndex, MODE_PRIVATE);
         SharedPreferences.Editor editor = prefs.edit();
         editor.putString("adSoyad", etAdSoyad.getText().toString());
         editor.putString("unvan", etUnvan.getText().toString());
@@ -259,21 +406,37 @@ public class MainActivity extends AppCompatActivity {
         editor.putString("deneyimSure", etDeneyimSure.getText().toString());
         editor.putString("deneyimAciklama", etDeneyimAciklama.getText().toString());
         editor.putString("projeler", etProjeler.getText().toString());
+        editor.putString("referanslar", etReferanslar.getText().toString());
         editor.putBoolean("cbJava", cbJava.isChecked());
         editor.putBoolean("cbAndroid", cbAndroid.isChecked());
         editor.putBoolean("cbPython", cbPython.isChecked());
         editor.putBoolean("cbSqlGit", cbSqlGit.isChecked());
+        editor.putBoolean("cbKarekodGoster", cbKarekodGoster.isChecked());
         editor.putString("ekYetenekler", etEkYetenekler.getText().toString());
         editor.putString("yabanciDil", etYabanciDil.getText().toString());
+        editor.putString("fotoYolu", aktifFotoYolu);
         editor.putInt("sablon", spSablon.getSelectedItemPosition());
         editor.apply();
     }
 
-    private void taslakYukle() {
-        SharedPreferences prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
+    private void taslakYukle(int profilIndex) {
+        profilDegisimiYukleniyor = true;
+        SharedPreferences prefs = getSharedPreferences(PREFS_BASE_NAME + profilIndex, MODE_PRIVATE);
+
+        // İlk sürümdeki tekli "CvTaslakPrefs" verisi varsa 0. profile otomatik taşı
+        if (!prefs.contains("adSoyad") && profilIndex == 0) {
+            SharedPreferences eskiPrefs = getSharedPreferences("CvTaslakPrefs", MODE_PRIVATE);
+            if (eskiPrefs.contains("adSoyad")) {
+                 prefs = eskiPrefs;
+            }
+        }
+
         if (!prefs.contains("adSoyad")) {
+            formuTemizle();
+            profilDegisimiYukleniyor = false;
             return;
         }
+
         etAdSoyad.setText(prefs.getString("adSoyad", ""));
         etUnvan.setText(prefs.getString("unvan", ""));
         etEmail.setText(prefs.getString("email", ""));
@@ -291,18 +454,24 @@ public class MainActivity extends AppCompatActivity {
         etDeneyimSure.setText(prefs.getString("deneyimSure", ""));
         etDeneyimAciklama.setText(prefs.getString("deneyimAciklama", ""));
         etProjeler.setText(prefs.getString("projeler", ""));
+        etReferanslar.setText(prefs.getString("referanslar", ""));
         cbJava.setChecked(prefs.getBoolean("cbJava", false));
         cbAndroid.setChecked(prefs.getBoolean("cbAndroid", false));
         cbPython.setChecked(prefs.getBoolean("cbPython", false));
         cbSqlGit.setChecked(prefs.getBoolean("cbSqlGit", false));
+        cbKarekodGoster.setChecked(prefs.getBoolean("cbKarekodGoster", true));
         etEkYetenekler.setText(prefs.getString("ekYetenekler", ""));
         etYabanciDil.setText(prefs.getString("yabanciDil", ""));
+        aktifFotoYolu = prefs.getString("fotoYolu", "");
         spSablon.setSelection(prefs.getInt("sablon", 0));
+
+        guncelleProfilFotoGorunumu();
+        profilDegisimiYukleniyor = false;
     }
 
     @Override
     protected void onPause() {
         super.onPause();
-        taslakKaydet();
+        taslakKaydet(aktifProfilIndex);
     }
 }

@@ -31,7 +31,11 @@ public class CvModel implements Serializable {
     public String projeler = "";
     public String yetenekler = "";
     public String yabanciDil = "";
+    public String referanslar = "";
     public String calismaTipi = "";
+
+    public String fotoYolu = ""; // Dahili hafızaya kaydedilen profil fotoğrafı dosya yolu
+    public boolean karekodGoster = true; // PDF ve önizlemede Dijital Karekod Rozeti gösterilsin mi?
     public int sablonIndex = 0; // 0: Klasik Mavi, 1: Modern Turkuaz, 2: Akademik Bordo
 
     /**
@@ -91,6 +95,17 @@ public class CvModel implements Serializable {
             return "Mükemmel! CV'niz tüm kritik bölümleri içeriyor ve PDF çıktısına hazır.";
         }
         return "Öneri: CV gücünü artırmak için " + eksikler.get(0) + "siniz.";
+    }
+
+    /**
+     * Dijital karekod (QR/Matrix Badge) içerisine kodlanacak özet vCard/bağlantı metnini üretir.
+     */
+    public String getirKarekodVerisi() {
+        StringBuilder sb = new StringBuilder();
+        if (!bosMu(adSoyad)) sb.append(adSoyad).append("|");
+        if (!bosMu(email)) sb.append(email).append("|");
+        if (!bosMu(linkler)) sb.append(linkler);
+        return sb.length() > 0 ? sb.toString() : "CV-Hazirlama-Android";
     }
 
     private boolean bosMu(String metin) {

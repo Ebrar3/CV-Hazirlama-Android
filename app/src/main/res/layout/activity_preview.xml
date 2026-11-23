@@ -91,41 +91,63 @@
                 android:layout_height="wrap_content"
                 android:orientation="vertical">
 
-                <!-- CV Üst Başlık Bandı -->
+                <!-- CV Üst Başlık Bandı (Avatar + İsim/İletişim + Dijital Karekod) -->
                 <LinearLayout
                     android:id="@+id/layoutCvHeader"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="@color/primary_blue"
-                    android:orientation="vertical"
-                    android:padding="20dp">
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:padding="16dp">
 
-                    <TextView
-                        android:id="@+id/tvCvAdSoyad"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="AD SOYAD"
-                        android:textColor="#FFFFFF"
-                        android:textSize="22sp"
-                        android:textStyle="bold" />
+                    <ImageView
+                        android:id="@+id/ivCvAvatar"
+                        android:layout_width="60dp"
+                        android:layout_height="60dp"
+                        android:layout_marginEnd="12dp"
+                        android:contentDescription="CV Profil Fotoğrafı" />
 
-                    <TextView
-                        android:id="@+id/tvCvUnvan"
-                        android:layout_width="match_parent"
+                    <LinearLayout
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:text="Bilgisayar Mühendisi"
-                        android:textColor="#E2E8F0"
-                        android:textSize="14sp" />
+                        android:layout_weight="1"
+                        android:orientation="vertical">
 
-                    <TextView
-                        android:id="@+id/tvCvIletisim"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:text="email@example.com | +90 555 000 00 00 | Ankara"
-                        android:textColor="#CBD5E1"
-                        android:textSize="12sp" />
+                        <TextView
+                            android:id="@+id/tvCvAdSoyad"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="AD SOYAD"
+                            android:textColor="#FFFFFF"
+                            android:textSize="20sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/tvCvUnvan"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:text="Bilgisayar Mühendisi"
+                            android:textColor="#E2E8F0"
+                            android:textSize="13sp" />
+
+                        <TextView
+                            android:id="@+id/tvCvIletisim"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:text="email@example.com | +90 555 000 00 00 | Ankara"
+                            android:textColor="#CBD5E1"
+                            android:textSize="11sp" />
+                    </LinearLayout>
+
+                    <ImageView
+                        android:id="@+id/ivCvKarekod"
+                        android:layout_width="56dp"
+                        android:layout_height="56dp"
+                        android:layout_marginStart="8dp"
+                        android:contentDescription="Dijital Doğrulama Karekodu" />
                 </LinearLayout>
 
                 <!-- CV İçerik Bölümleri -->
@@ -264,8 +286,35 @@
                         android:id="@+id/tvCvYetenekler"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:layout_marginBottom="14dp"
                         android:lineSpacingExtra="2dp"
                         android:text="Yetenekler detayı"
+                        android:textColor="@color/text_primary"
+                        android:textSize="13sp" />
+
+                    <!-- Referanslar -->
+                    <TextView
+                        android:id="@+id/tvHeaderReferanslar"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="REFERANSLAR"
+                        android:textColor="@color/primary_blue"
+                        android:textSize="13sp"
+                        android:textStyle="bold" />
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginTop="3dp"
+                        android:layout_marginBottom="6dp"
+                        android:background="@color/divider_color" />
+
+                    <TextView
+                        android:id="@+id/tvCvReferanslar"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:lineSpacingExtra="2dp"
+                        android:text="Referans detayı"
                         android:textColor="@color/text_primary"
                         android:textSize="13sp" />
 

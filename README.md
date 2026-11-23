@@ -9,20 +9,18 @@
 
 ## Öne Çıkan Özellikler ve Özgün Katkılar
 
-1. **İnteraktif Veri Giriş Formu (`MainActivity`):**
-   - Kişisel ve iletişim bilgileri (Ad Soyad, Ünvan, E-posta, Telefon, Konum, GitHub/LinkedIn, Kariyer Özeti)
-   - Eğitim bilgileri (`Spinner` ile eğitim derecesi seçimi, üniversite, bölüm, yıl, GANO)
-   - İş/Staj deneyimi ve Projeler/Sertifikalar
-   - Hızlı teknik yetenek seçimi (`CheckBox`), çalışma tercihi (`RadioGroup`) ve yabancı dil bilgisi
-   - **Örnek Veri Doldur** butonu ile sunum/demo esnasında tek tıkla hazır CV oluşturabilme
-   - **Otomatik Taslak Kaydı (`SharedPreferences`):** Uygulama kapansa bile girilen bilgilerin kaybolmaması
+1. **Çoklu CV Profili ve İnteraktif Veri Giriş Formu (`MainActivity`):**
+   - **3 Ayrı CV Profili Yönetimi:** *Genel / Mobil Geliştirici CV*, *Yapay Zeka & Veri Bilimi CV* ve *Akademik / Staj Başvurusu CV* profilleri arasında geçiş yaparak her pozisyon için ayrı CV taslağı saklayabilme.
+   - **Profil Fotoğrafı & Otomatik Baş Harf Monogramı:** Galeriden fotoğraf seçip dairesel kırpma (`Circular Crop`) ile CV'ye ekleme veya fotoğraf seçilmediğinde ad-soyad baş harflerinden otomatik vektörel avatar üretme.
+   - **Kapsamlı CV Bölümleri:** Kişisel bilgiler, eğitim (`Spinner`), iş/staj deneyimi, projeler/sertifikalar, referanslar, hızlı teknik yetenek seçimi (`CheckBox`), çalışma tercihi (`RadioGroup`) ve yabancı dil bilgisi.
+   - **Örnek Veri Doldur:** Seçili profile özel hazır örnek CV verilerini tek tıkla doldurma.
 
-2. **CV Tamamlanma ve Kalite Skoru Algoritması (`CvModel`):**
-   - Kullanıcının girdiği alanların ağırlıklarına ve içerik doygunluğuna göre **0 - 100** arasında dinamik CV Kalite Skoru hesaplar.
-   - Eksik veya geliştirilmesi gereken bölümleri tespit ederek kullanıcıya akıllı öneriler sunar.
+2. **CV Tamamlanma Skoru & Dijital Karekod Algoritmaları (`CvModel` & `CvBadgeGenerator`):**
+   - **CV Kalite Skoru Algoritması:** Girilen alanların ağırlıklarına ve içerik doygunluğuna göre **0 - 100** arasında dinamik CV Kalite Skoru hesaplar ve eksik bölümler için akıllı öneriler sunar.
+   - **SHA-256 Tabanlı Dijital Doğrulama Karekodu (Matrix Badge):** Kullanıcının iletişim ve GitHub/LinkedIn bilgisini SHA-256 ile özetleyerek 21x21 boyutunda (3 köşe odaklama desenli) dijital doğrulama karekodunu harici kütüphane kullanmadan üretir.
 
 3. **Canlı CV Önizleme ve Çoklu Tema/Şablon Seçimi (`PreviewActivity`):**
-   - PDF oluşturmadan önce CV'yi A4 kağıt düzeninde canlı olarak önizleme imkanı.
+   - PDF oluşturmadan önce CV'yi profil fotoğrafı, dijital karekodu ve tüm bölümleriyle A4 kağıt düzeninde canlı olarak önizleme imkanı.
    - 3 farklı profesyonel renk/tasarım şablonu:
      - *Klasik Mavi (Kurumsal)*
      - *Modern Turkuaz (Teknoloji)*
@@ -43,9 +41,10 @@ CV-Hazirlama-Android/
 │   ├── src/main/
 │   │   ├── AndroidManifest.xml
 │   │   ├── java/com/ebrar/cvhazirlama/
-│   │   │   ├── MainActivity.java       # İnteraktif bilgi girişi ve taslak yönetimi
-│   │   │   ├── PreviewActivity.java    # Canlı CV önizleme, skor gösterimi ve PDF aksiyonları
+│   │   │   ├── MainActivity.java       # Çoklu profil, fotoğraf seçimi ve form yönetimi
+│   │   │   ├── PreviewActivity.java    # Canlı A4 CV önizleme, skor ve PDF aksiyonları
 │   │   │   ├── CvModel.java            # Veri modeli ve CV Kalite Skoru algoritması
+│   │   │   ├── CvBadgeGenerator.java   # SHA-256 Dijital Karekod ve Dairesel Avatar motoru
 │   │   │   └── PdfGenerator.java       # A4 Canvas/PdfDocument tabanlı PDF motoru
 │   │   └── res/
 │   │       ├── layout/
