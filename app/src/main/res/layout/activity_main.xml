@@ -99,6 +99,17 @@
                         android:textSize="12sp"
                         app:strokeColor="#93C5FD" />
                 </LinearLayout>
+
+                <Button
+                    android:id="@+id/btnPdfGecmisi"
+                    style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:text="Kayıtlı CV PDF Geçmişi"
+                    android:textColor="#FFFFFF"
+                    android:textSize="12sp"
+                    app:strokeColor="#BFDBFE" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
@@ -543,7 +554,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="12dp"
-                    android:text="PDF CV Tasarım Şablonu:"
+                    android:text="PDF CV Renk Şablonu:"
                     android:textColor="@color/text_secondary"
                     android:textSize="13sp" />
 
@@ -553,13 +564,49 @@
                     android:layout_height="48dp"
                     android:layout_marginTop="4dp" />
 
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:text="PDF Sayfa Düzeni:"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="13sp" />
+
+                <Spinner
+                    android:id="@+id/spDuzen"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:layout_marginTop="4dp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:text="ATS Uyumluluk Hedef Pozisyonu:"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="13sp" />
+
+                <Spinner
+                    android:id="@+id/spHedefPozisyon"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:layout_marginTop="4dp" />
+
+                <EditText
+                    android:id="@+id/etOzelAnahtarKelimeler"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:hint="Özel ATS Anahtar Kelimeleri (İsteğe bağlı, virgülle ayırın)"
+                    android:inputType="text" />
+
                 <CheckBox
                     android:id="@+id/cbKarekodGoster"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
                     android:checked="true"
-                    android:text="PDF Sağ Üst Köşesine Dijital Doğrulama Karekodu (QR Badge) Ekle" />
+                    android:text="PDF'e Dijital Doğrulama Karekodu (QR Badge) Ekle" />
 
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>

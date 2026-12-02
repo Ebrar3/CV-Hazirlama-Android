@@ -11,6 +11,16 @@
         <item>Modern Turkuaz (Teknoloji)</item>
         <item>Akademik Bordo (Minimal)</item>
     </string-array>
+    <string-array name="duzen_listesi">
+        <item>Klasik Tek Sütun (Kurumsal)</item>
+        <item>Modern İki Sütun (Renkli Sidebar)</item>
+    </string-array>
+    <string-array name="hedef_pozisyonlar">
+        <item>Android / Mobil Geliştirici</item>
+        <item>Yapay Zeka &amp; Veri Bilimi</item>
+        <item>Backend / Full-Stack Geliştirici</item>
+        <item>Genel Bilgisayar Mühendisliği</item>
+    </string-array>
     <string-array name="egitim_seviyeleri">
         <item>Lisans</item>
         <item>Yüksek Lisans</item>

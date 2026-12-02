@@ -67,6 +67,30 @@
                 android:text="Harika! CV'niz iş/staj başvuruları için oldukça dengeli görünüyor."
                 android:textColor="@color/text_secondary"
                 android:textSize="12sp" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginVertical="8dp"
+                android:background="@color/divider_color" />
+
+            <TextView
+                android:id="@+id/tvAtsBaslik"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="ATS Anahtar Kelime Uyumu: %80"
+                android:textColor="@color/primary_blue"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvAtsDetay"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="Eşleşen: java, android, git | Eksik: kotlin"
+                android:textColor="@color/text_secondary"
+                android:textSize="11.5sp" />
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
 

@@ -12,6 +12,12 @@
         tools:targetApi="36">
 
         <activity
+            android:name=".PdfHistoryActivity"
+            android:exported="false"
+            android:label="Kayıtlı CV PDF Geçmişi"
+            android:parentActivityName=".MainActivity" />
+
+        <activity
             android:name=".PreviewActivity"
             android:exported="false"
             android:label="CV Önizleme ve PDF"

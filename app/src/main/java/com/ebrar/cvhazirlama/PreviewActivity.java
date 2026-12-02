@@ -76,8 +76,26 @@ public class PreviewActivity extends AppCompatActivity {
 
         String[] sablonlar = {"Klasik Mavi", "Modern Turkuaz", "Akademik Bordo"};
         int idx = (cv.sablonIndex >= 0 && cv.sablonIndex < sablonlar.length) ? cv.sablonIndex : 0;
-        tvSablonEtiket.setText(sablonlar[idx]);
+        String duzenKisa = (cv.duzenIndex == 1) ? "2 Sütun" : "Tek Sütun";
+        tvSablonEtiket.setText(sablonlar[idx] + " • " + duzenKisa);
         tvSablonEtiket.setTextColor(temaRengi);
+
+        // ATS Anahtar Kelime Uyumluluk Analizi
+        TextView tvAtsBaslik = findViewById(R.id.tvAtsBaslik);
+        TextView tvAtsDetay = findViewById(R.id.tvAtsDetay);
+        AtsAnalyzer.AtsResult ats = AtsAnalyzer.analizEt(cv);
+        tvAtsBaslik.setText("ATS Uyumu (" + ats.pozisyonAdi + "): %" + ats.uyumYuzdesi);
+        tvAtsBaslik.setTextColor(temaRengi);
+
+        StringBuilder atsDetay = new StringBuilder();
+        atsDetay.append(ats.ozetMesaj);
+        if (!ats.eslesenler.isEmpty()) {
+            atsDetay.append("\nEşleşenler: ").append(String.join(", ", ats.eslesenler));
+        }
+        if (!ats.eksikler.isEmpty()) {
+            atsDetay.append("\nÖnerilen Eksik Kelimeler: ").append(String.join(", ", ats.eksikler));
+        }
+        tvAtsDetay.setText(atsDetay.toString());
 
         // CV Kağıdı Üst Başlık ve Tema Renkleri
         LinearLayout layoutCvHeader = findViewById(R.id.layoutCvHeader);
@@ -188,6 +206,9 @@ public class PreviewActivity extends AppCompatActivity {
         String dosyaAdi = "CV_" + temizIsim + "_" + System.currentTimeMillis() + ".pdf";
 
         try {
+            // Uygulama içi geçmiş ekranı için dahili kopyayı da kaydet
+            PdfGenerator.kaydetGecmisPdfDosyasi(getFilesDir(), cv, dosyaAdi);
+
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 ContentValues values = new ContentValues();
                 values.put(MediaStore.MediaColumns.DISPLAY_NAME, dosyaAdi);

@@ -37,6 +37,9 @@ public class CvModel implements Serializable {
     public String fotoYolu = ""; // Dahili hafızaya kaydedilen profil fotoğrafı dosya yolu
     public boolean karekodGoster = true; // PDF ve önizlemede Dijital Karekod Rozeti gösterilsin mi?
     public int sablonIndex = 0; // 0: Klasik Mavi, 1: Modern Turkuaz, 2: Akademik Bordo
+    public int duzenIndex = 0; // 0: Klasik Tek Sütun, 1: Modern İki Sütun (Sidebar)
+    public int hedefPozisyonIndex = 0; // ATS Analizi için hedef pozisyon
+    public String ozelAnahtarKelimeler = ""; // Kullanıcının isteğe bağlı girdiği hedef kelimeler
 
     /**
      * CV Doluluk ve Kalite Skoru Algoritması (0 - 100 puan)

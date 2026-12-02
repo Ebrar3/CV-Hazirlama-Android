@@ -35,11 +35,11 @@ public class MainActivity extends AppCompatActivity {
     private Spinner spProfilSecimi;
     private ImageView ivProfilFoto;
     private EditText etAdSoyad, etUnvan, etEmail, etTelefon, etKonum, etLinkler, etOzet;
-    private Spinner spEgitimSeviyesi, spSablon;
+    private Spinner spEgitimSeviyesi, spSablon, spDuzen, spHedefPozisyon;
     private EditText etOkul, etBolum, etMezuniyetYili, etGano;
     private EditText etDeneyimKurum, etDeneyimPozisyon, etDeneyimSure, etDeneyimAciklama, etProjeler, etReferanslar;
     private CheckBox cbJava, cbAndroid, cbPython, cbSqlGit, cbKarekodGoster;
-    private EditText etEkYetenekler, etYabanciDil;
+    private EditText etEkYetenekler, etYabanciDil, etOzelAnahtarKelimeler;
     private RadioGroup rgCalismaTipi;
 
     private int aktifProfilIndex = 0;
@@ -64,7 +64,11 @@ public class MainActivity extends AppCompatActivity {
         Button btnFotoKaldir = findViewById(R.id.btnFotoKaldir);
         Button btnOrnekDoldur = findViewById(R.id.btnOrnekDoldur);
         Button btnTemizle = findViewById(R.id.btnTemizle);
+        Button btnPdfGecmisi = findViewById(R.id.btnPdfGecmisi);
         Button btnOnizleVeOlustur = findViewById(R.id.btnOnizleVeOlustur);
+
+        btnPdfGecmisi.setOnClickListener(v ->
+                startActivity(new Intent(MainActivity.this, PdfHistoryActivity.class)));
 
         btnFotoSec.setOnClickListener(v -> fotoSeciciLauncher.launch("image/*"));
 
@@ -123,8 +127,11 @@ public class MainActivity extends AppCompatActivity {
 
         etEkYetenekler = findViewById(R.id.etEkYetenekler);
         etYabanciDil = findViewById(R.id.etYabanciDil);
+        etOzelAnahtarKelimeler = findViewById(R.id.etOzelAnahtarKelimeler);
         rgCalismaTipi = findViewById(R.id.rgCalismaTipi);
         spSablon = findViewById(R.id.spSablon);
+        spDuzen = findViewById(R.id.spDuzen);
+        spHedefPozisyon = findViewById(R.id.spHedefPozisyon);
     }
 
     private void spinnerlariHazirla() {
@@ -161,6 +168,16 @@ public class MainActivity extends AppCompatActivity {
                 this, R.array.sablon_listesi, android.R.layout.simple_spinner_item);
         sablonAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         spSablon.setAdapter(sablonAdapter);
+
+        ArrayAdapter<CharSequence> duzenAdapter = ArrayAdapter.createFromResource(
+                this, R.array.duzen_listesi, android.R.layout.simple_spinner_item);
+        duzenAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        spDuzen.setAdapter(duzenAdapter);
+
+        ArrayAdapter<CharSequence> hedefAdapter = ArrayAdapter.createFromResource(
+                this, R.array.hedef_pozisyonlar, android.R.layout.simple_spinner_item);
+        hedefAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        spHedefPozisyon.setAdapter(hedefAdapter);
     }
 
     private void secilenFotografiKaydetVeGoster(Uri uri) {
@@ -283,6 +300,9 @@ public class MainActivity extends AppCompatActivity {
         cv.fotoYolu = aktifFotoYolu;
         cv.karekodGoster = cbKarekodGoster.isChecked();
         cv.sablonIndex = spSablon.getSelectedItemPosition();
+        cv.duzenIndex = spDuzen.getSelectedItemPosition();
+        cv.hedefPozisyonIndex = spHedefPozisyon.getSelectedItemPosition();
+        cv.ozelAnahtarKelimeler = etOzelAnahtarKelimeler.getText().toString().trim();
         return cv;
     }
 
@@ -318,6 +338,9 @@ public class MainActivity extends AppCompatActivity {
             etEkYetenekler.setText("PyTorch, TensorFlow, Veri Analizi, FastAPI, Docker");
             rgCalismaTipi.check(R.id.rbHibrit);
             spSablon.setSelection(1); // Modern Turkuaz
+            spDuzen.setSelection(1); // Modern İki Sütun (Sidebar)
+            spHedefPozisyon.setSelection(1); // Yapay Zeka & Veri Bilimi
+            etOzelAnahtarKelimeler.setText("FastAPI, Docker");
         } else if (profilIndex == 2) {
             // Profil 3: Akademik / Staj Başvurusu
             etUnvan.setText("Bilgisayar Mühendisliği Lisans Öğrencisi");
@@ -334,6 +357,9 @@ public class MainActivity extends AppCompatActivity {
             etEkYetenekler.setText("Nesne Yönelimli Programlama, Veri Yapıları, Algoritmalar, LaTeX");
             rgCalismaTipi.check(R.id.rbStajyer);
             spSablon.setSelection(2); // Akademik Bordo
+            spDuzen.setSelection(0); // Klasik Tek Sütun
+            spHedefPozisyon.setSelection(3); // Genel Bilgisayar Mühendisliği
+            etOzelAnahtarKelimeler.setText("LaTeX, Algoritma");
         } else {
             // Profil 1: Genel / Mobil Geliştirici
             etUnvan.setText("Bilgisayar Mühendisi Adayı & Mobil Geliştirici");
@@ -350,6 +376,9 @@ public class MainActivity extends AppCompatActivity {
             etEkYetenekler.setText("REST API, Material Design, Veri Yapıları ve Algoritmalar");
             rgCalismaTipi.check(R.id.rbTamZamanli);
             spSablon.setSelection(0); // Klasik Mavi
+            spDuzen.setSelection(1); // Modern İki Sütun (Sidebar)
+            spHedefPozisyon.setSelection(0); // Android / Mobil Geliştirici
+            etOzelAnahtarKelimeler.setText("PdfDocument, Canvas");
         }
         guncelleProfilFotoGorunumu();
     }
@@ -381,8 +410,11 @@ public class MainActivity extends AppCompatActivity {
         cbKarekodGoster.setChecked(true);
         etEkYetenekler.setText("");
         etYabanciDil.setText("");
+        etOzelAnahtarKelimeler.setText("");
         rgCalismaTipi.check(R.id.rbTamZamanli);
         spSablon.setSelection(0);
+        spDuzen.setSelection(0);
+        spHedefPozisyon.setSelection(0);
         guncelleProfilFotoGorunumu();
     }
 
@@ -414,8 +446,11 @@ public class MainActivity extends AppCompatActivity {
         editor.putBoolean("cbKarekodGoster", cbKarekodGoster.isChecked());
         editor.putString("ekYetenekler", etEkYetenekler.getText().toString());
         editor.putString("yabanciDil", etYabanciDil.getText().toString());
+        editor.putString("ozelAnahtarKelimeler", etOzelAnahtarKelimeler.getText().toString());
         editor.putString("fotoYolu", aktifFotoYolu);
         editor.putInt("sablon", spSablon.getSelectedItemPosition());
+        editor.putInt("duzen", spDuzen.getSelectedItemPosition());
+        editor.putInt("hedefPozisyon", spHedefPozisyon.getSelectedItemPosition());
         editor.apply();
     }
 
@@ -462,8 +497,11 @@ public class MainActivity extends AppCompatActivity {
         cbKarekodGoster.setChecked(prefs.getBoolean("cbKarekodGoster", true));
         etEkYetenekler.setText(prefs.getString("ekYetenekler", ""));
         etYabanciDil.setText(prefs.getString("yabanciDil", ""));
+        etOzelAnahtarKelimeler.setText(prefs.getString("ozelAnahtarKelimeler", ""));
         aktifFotoYolu = prefs.getString("fotoYolu", "");
         spSablon.setSelection(prefs.getInt("sablon", 0));
+        spDuzen.setSelection(prefs.getInt("duzen", 0));
+        spHedefPozisyon.setSelection(prefs.getInt("hedefPozisyon", 0));
 
         guncelleProfilFotoGorunumu();
         profilDegisimiYukleniyor = false;
