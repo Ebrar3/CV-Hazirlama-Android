@@ -1,6 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+    AndroidManifest.xml: Uygulamanın kimliğini, izinlerini (permissions),
+    tüm aktivitelerini (ekranlarını), intent filtrelerini ve içerik sağlayıcılarını
+    (ContentProvider) Android işletim sistemine tanıtan ana yapılandırma dosyasıdır.
+-->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
+
+    <!--
+        İzin (Permission): Android 9 (API 28) ve altı cihazlarda harici depolamaya PDF yazabilmek için.
+        Android 10 (API 29) ve üzeri cihazlarda MediaStore (Scoped Storage) kullanıldığı için
+        kullanıcıdan ekstra depolama izni istemeye gerek kalmaz.
+    -->
+    <uses-permission
+        android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+        android:maxSdkVersion="28" />
 
     <application
         android:allowBackup="true"
@@ -11,18 +25,25 @@
         android:theme="@style/Theme.CVHazirlama"
         tools:targetApi="36">
 
+        <!-- 3. Aktivite: Kayıtlı CV PDF Geçmişi Ekranı (SQLite + ListView) -->
         <activity
             android:name=".PdfHistoryActivity"
             android:exported="false"
             android:label="Kayıtlı CV PDF Geçmişi"
             android:parentActivityName=".MainActivity" />
 
+        <!-- 2. Aktivite: Canlı A4 CV Önizleme, Kalite/ATS Skoru ve PDF Üretim Ekranı -->
         <activity
             android:name=".PreviewActivity"
             android:exported="false"
             android:label="CV Önizleme ve PDF"
             android:parentActivityName=".MainActivity" />
 
+        <!--
+            1. Aktivite (Ana Başlangıç Ekranı): İnteraktif CV Veri Giriş Formu.
+            intent-filter içindeki MAIN ve LAUNCHER etiketleri, uygulama ikonu tıklandığında
+            Android'in ilk olarak MainActivity ekranını açmasını sağlar.
+        -->
         <activity
             android:name=".MainActivity"
             android:exported="true"
@@ -33,6 +54,12 @@
             </intent-filter>
         </activity>
 
+        <!--
+            İçerik Sağlayıcı (ContentProvider - FileProvider):
+            Uygulamanın kendi dahili/önbellek klasöründe ürettiği PDF dosyalarını
+            WhatsApp, E-posta veya PDF Görüntüleyici gibi diğer uygulamalara güvenli
+            (content:// URI + geçici okuma izni) biçimde paylaşmak için tanımlanmıştır.
+        -->
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"
