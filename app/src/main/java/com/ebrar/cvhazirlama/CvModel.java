@@ -4,10 +4,7 @@ import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Kullanıcının girdiği CV bilgilerini tutan ve CV Tamamlanma/Kalite Skorunu
- * hesaplayan veri modeli ve algoritma sınıfı.
- */
+// CV veri modeli ve kalite skoru hesaplama
 public class CvModel implements Serializable {
     public String adSoyad = "";
     public String unvan = "";
@@ -34,18 +31,15 @@ public class CvModel implements Serializable {
     public String referanslar = "";
     public String calismaTipi = "";
 
-    public String fotoYolu = ""; // Dahili hafızaya kaydedilen profil fotoğrafı dosya yolu
-    public boolean karekodGoster = true; // PDF ve önizlemede Dijital Karekod Rozeti gösterilsin mi?
-    public boolean ingilizceCikti = false; // ToggleButton: false = Türkçe CV, true = English CV
-    public int sablonIndex = 0; // 0: Klasik Mavi, 1: Modern Turkuaz, 2: Akademik Bordo
-    public int duzenIndex = 0; // 0: Klasik Tek Sütun, 1: Modern İki Sütun (Sidebar)
-    public int hedefPozisyonIndex = 0; // ATS Analizi için hedef pozisyon
-    public String ozelAnahtarKelimeler = ""; // Kullanıcının isteğe bağlı girdiği hedef kelimeler
+    public String fotoYolu = "";
+    public boolean karekodGoster = true;
+    public boolean ingilizceCikti = false;
+    public int sablonIndex = 0;
+    public int duzenIndex = 0;
+    public int hedefPozisyonIndex = 0;
+    public String ozelAnahtarKelimeler = "";
 
-    /**
-     * CV Doluluk ve Kalite Skoru Algoritması (0 - 100 puan)
-     * Girilen alanların ağırlıklarına ve içerik uzunluğuna göre puan hesaplar.
-     */
+    // 0-100 arası CV kalite skoru
     public int hesaplaCvSkoru() {
         int skor = 0;
 
@@ -74,9 +68,6 @@ public class CvModel implements Serializable {
         return Math.min(skor, 100);
     }
 
-    /**
-     * CV'deki eksik veya güçlendirilebilecek alanları analiz ederek kullanıcıya öneri üretir.
-     */
     public String getirSkorOnerisi() {
         List<String> eksikler = new ArrayList<>();
         if (bosMu(ozet) || ozet.trim().length() < 40) {
@@ -101,9 +92,6 @@ public class CvModel implements Serializable {
         return "Öneri: CV gücünü artırmak için " + eksikler.get(0) + "siniz.";
     }
 
-    /**
-     * Dijital karekod (QR/Matrix Badge) içerisine kodlanacak özet vCard/bağlantı metnini üretir.
-     */
     public String getirKarekodVerisi() {
         StringBuilder sb = new StringBuilder();
         if (!bosMu(adSoyad)) sb.append(adSoyad).append("|");

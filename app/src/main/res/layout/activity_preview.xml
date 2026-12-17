@@ -6,7 +6,7 @@
     android:background="@color/bg_light"
     android:orientation="vertical">
 
-    <!-- CV Doluluk / Güç Analiz Kartı (Algoritma Katkısı) -->
+    <!-- Skor ve ATS Kartı -->
     <com.google.android.material.card.MaterialCardView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -94,7 +94,7 @@
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
 
-    <!-- A4 CV Kağıdı Önizleme Alanı -->
+    <!-- CV Önizleme -->
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="0dp"
@@ -115,7 +115,6 @@
                 android:layout_height="wrap_content"
                 android:orientation="vertical">
 
-                <!-- CV Üst Başlık Bandı (Avatar + İsim/İletişim + Dijital Karekod) -->
                 <LinearLayout
                     android:id="@+id/layoutCvHeader"
                     android:layout_width="match_parent"
@@ -174,14 +173,12 @@
                         android:contentDescription="Dijital Doğrulama Karekodu" />
                 </LinearLayout>
 
-                <!-- CV İçerik Bölümleri -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
                     android:padding="18dp">
 
-                    <!-- Özet -->
                     <TextView
                         android:id="@+id/tvHeaderOzet"
                         android:layout_width="match_parent"
@@ -208,7 +205,6 @@
                         android:textColor="@color/text_primary"
                         android:textSize="13sp" />
 
-                    <!-- Eğitim -->
                     <TextView
                         android:id="@+id/tvHeaderEgitim"
                         android:layout_width="match_parent"
@@ -235,7 +231,6 @@
                         android:textColor="@color/text_primary"
                         android:textSize="13sp" />
 
-                    <!-- İş ve Staj Deneyimi -->
                     <TextView
                         android:id="@+id/tvHeaderDeneyim"
                         android:layout_width="match_parent"
@@ -262,7 +257,6 @@
                         android:textColor="@color/text_primary"
                         android:textSize="13sp" />
 
-                    <!-- Projeler ve Sertifikalar -->
                     <TextView
                         android:id="@+id/tvHeaderProjeler"
                         android:layout_width="match_parent"
@@ -289,7 +283,6 @@
                         android:textColor="@color/text_primary"
                         android:textSize="13sp" />
 
-                    <!-- Yetenekler ve Yabancı Dil -->
                     <TextView
                         android:id="@+id/tvHeaderYetenekler"
                         android:layout_width="match_parent"
@@ -316,7 +309,6 @@
                         android:textColor="@color/text_primary"
                         android:textSize="13sp" />
 
-                    <!-- Referanslar -->
                     <TextView
                         android:id="@+id/tvHeaderReferanslar"
                         android:layout_width="match_parent"
@@ -347,7 +339,7 @@
         </com.google.android.material.card.MaterialCardView>
     </ScrollView>
 
-    <!-- Alt Aksiyon Butonları -->
+    <!-- Alt Butonlar -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"

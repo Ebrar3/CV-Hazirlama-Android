@@ -13,22 +13,11 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 
-/**
- * Harici kütüphane kullanmadan:
- * 1) Kullanıcının iletişim ve GitHub/LinkedIn bağlantılarından deterministik,
- *    SHA-256 özetleme (hash) tabanlı 21x21 Dijital Doğrulama Karekodu (Matrix Badge) üreten,
- * 2) Seçilen profil fotoğrafını dairesel çerçeveli (circular crop) hale getiren,
- * 3) Fotoğraf seçilmediğinde ad-soyad baş harflerinden profesyonel monogram avatar çizen
- * yardımcı görüntü işleme ve algoritma sınıfı.
- */
+// Karekod ve profil fotoğrafı/avatar çizim sınıfı
 public class CvBadgeGenerator {
 
-    private static final int MATRIX_SIZE = 21; // Standart Versiyon-1 21x21 karekod matrisi
+    private static final int MATRIX_SIZE = 21;
 
-    /**
-     * Verilen metinden (Ad Soyad + E-posta + GitHub/LinkedIn) deterministik 21x21 karekod
-     * matrisi hesaplar ve Bitmap olarak çizer.
-     */
     public static Bitmap olusturDijitalKarekod(String veri, int boyutPx, int koyuRenk) {
         if (veri == null || veri.trim().isEmpty()) {
             veri = "https://github.com/Ebrar3/CV-Hazirlama-Android";
@@ -39,7 +28,6 @@ public class CvBadgeGenerator {
         Bitmap bitmap = Bitmap.createBitmap(boyutPx, boyutPx, Bitmap.Config.ARGB_8888);
         Canvas canvas = new Canvas(bitmap);
 
-        // Beyaz arka plan ve ince çerçeve
         Paint bgPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         bgPaint.setColor(Color.WHITE);
         RectF disCer = new RectF(0, 0, boyutPx, boyutPx);
@@ -66,20 +54,15 @@ public class CvBadgeGenerator {
         return bitmap;
     }
 
-    /**
-     * 21x21 karekod matrisi üzerinde 3 köşe odaklama karesini (Finder Patterns),
-     * zamanlama çizgilerini (Timing Patterns) ve SHA-256 bitlerinden türetilen veri hücrelerini yerleştirir.
-     */
     private static boolean[][] hesaplaMatris(String veri) {
         boolean[][] matris = new boolean[MATRIX_SIZE][MATRIX_SIZE];
         boolean[][] rezerve = new boolean[MATRIX_SIZE][MATRIX_SIZE];
 
-        // 3 Köşe Odaklama Deseni (Sol-Üst, Sağ-Üst, Sol-Alt 7x7 Finder Pattern)
+        // 3 köşe odaklama karesi
         yerlestirFinderPattern(matris, rezerve, 0, 0);
         yerlestirFinderPattern(matris, rezerve, 0, MATRIX_SIZE - 7);
         yerlestirFinderPattern(matris, rezerve, MATRIX_SIZE - 7, 0);
 
-        // Zamanlama çizgileri (6. satır ve 6. sütun)
         for (int i = 8; i < MATRIX_SIZE - 8; i++) {
             matris[6][i] = (i % 2 == 0);
             rezerve[6][i] = true;
@@ -87,7 +70,7 @@ public class CvBadgeGenerator {
             rezerve[i][6] = true;
         }
 
-        // SHA-256 özetinden deterministik bit dizisi üret
+        // SHA-256 bitleri
         byte[] hash = sha256Hesapla(veri);
         int bitIndex = 0;
 
@@ -97,7 +80,6 @@ public class CvBadgeGenerator {
                     int bytePos = (bitIndex / 8) % hash.length;
                     int bitPos = bitIndex % 8;
                     boolean bit = ((hash[bytePos] >> bitPos) & 1) == 1;
-                    // Ek karıştırma ile görsel yoğunluğu dengele
                     boolean mask = ((r * c + r + c) % 3 == 0);
                     matris[r][c] = bit ^ mask;
                     bitIndex++;
@@ -120,7 +102,7 @@ public class CvBadgeGenerator {
                         boolean icMerkez = (r >= 2 && r <= 4 && c >= 2 && c <= 4);
                         matris[rr][cc] = disCerceve || icMerkez;
                     } else {
-                        matris[rr][cc] = false; // Beyaz ayırıcı koridor
+                        matris[rr][cc] = false;
                     }
                 }
             }
@@ -136,9 +118,6 @@ public class CvBadgeGenerator {
         }
     }
 
-    /**
-     * Verilen kaynak Bitmap'i merkezden kare kırparak daire içine alır ve etrafına beyaz çerçeve çizer.
-     */
     public static Bitmap olusturDaireselFotograf(Bitmap kaynak, int hedefBoyutPx) {
         if (kaynak == null) return null;
 
@@ -161,7 +140,6 @@ public class CvBadgeGenerator {
         canvas.drawBitmap(kaynak, srcRect, dstRect, bitmapPaint);
         canvas.restore();
 
-        // Beyaz kenarlık
         Paint borderPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         borderPaint.setColor(Color.WHITE);
         borderPaint.setStyle(Paint.Style.STROKE);
@@ -171,9 +149,6 @@ public class CvBadgeGenerator {
         return cikti;
     }
 
-    /**
-     * Kullanıcı fotoğraf seçmediğinde Ad ve Soyadın baş harflerinden dairesel monogram avatar üretir.
-     */
     public static Bitmap olusturBasHarfAvatari(String adSoyad, int boyutPx, int temaRengi) {
         Bitmap cikti = Bitmap.createBitmap(boyutPx, boyutPx, Bitmap.Config.ARGB_8888);
         Canvas canvas = new Canvas(cikti);

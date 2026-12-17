@@ -6,10 +6,6 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
-/**
- * CV Kalite Skoru (CvModel) ve ATS Anahtar Kelime Analiz (AtsAnalyzer)
- * algoritmalarının doğruluğunu doğrulayan JUnit birim testleri.
- */
 public class CvAlgorithmTest {
 
     @Test

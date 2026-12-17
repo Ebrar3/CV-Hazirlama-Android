@@ -5,11 +5,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.widget.Toast;
 
-/**
- * Dinamik Yayın Alıcısı (BroadcastReceiver) bileşeni.
- * Uygulama içerisinde bir CV PDF başarıyla oluşturulduğunda gönderilen özel
- * yayını (ACTION_PDF_OLUSTURULDU) yakalar ve kullanıcıya anlık geri bildirim verir.
- */
+// PDF oluşturma yayın alıcısı
 public class CvPdfBroadcastReceiver extends BroadcastReceiver {
 
     public static final String ACTION_PDF_OLUSTURULDU = "com.ebrar.cvhazirlama.ACTION_PDF_OLUSTURULDU";

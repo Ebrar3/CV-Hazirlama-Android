@@ -5,11 +5,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 
-/**
- * ATS (Applicant Tracking System) Anahtar Kelime Uyumluluk Analiz Algoritması.
- * Kullanıcının hedeflediği pozisyona göre CV metnini (özet, deneyim, projeler, yetenekler, eğitim)
- * normalize ederek anahtar kelime eşleşme oranını, eşleşen ve eksik anahtar kelimeleri hesaplar.
- */
+// ATS anahtar kelime analiz sınıfı
 public class AtsAnalyzer {
 
     public static class AtsResult {
@@ -34,10 +30,6 @@ public class AtsAnalyzer {
             Arrays.asList("algoritma", "veri", "nesne", "java", "python", "git", "sql", "proje", "staj", "ingilizce")
     );
 
-    /**
-     * CV içeriğini hedef pozisyon anahtar kelimeleri ve varsa kullanıcının özel
-     * anahtar kelimeleri ile karşılaştırır.
-     */
     public static AtsResult analizEt(CvModel cv) {
         AtsResult sonuc = new AtsResult();
         int index = Math.max(0, Math.min(cv.hedefPozisyonIndex, HEDEF_POZISYONLAR.length - 1));
@@ -45,7 +37,6 @@ public class AtsAnalyzer {
 
         List<String> hedefKelimeler = new ArrayList<>(POZISYON_KELIMELERI.get(index));
 
-        // Kullanıcının özel girdiği anahtar kelimeler varsa (virgülle ayrılmış) listeye ekle
         if (cv.ozelAnahtarKelimeler != null && !cv.ozelAnahtarKelimeler.trim().isEmpty()) {
             String[] ozelParcalar = cv.ozelAnahtarKelimeler.split(",");
             for (String parca : ozelParcalar) {
@@ -56,7 +47,6 @@ public class AtsAnalyzer {
             }
         }
 
-        // Tüm CV metnini birleştirip normalize et
         String birlesikMetin = normalizeEt(
                 cv.unvan + " " + cv.ozet + " " + cv.bolum + " " +
                 cv.deneyimPozisyon + " " + cv.deneyimAciklama + " " +
@@ -85,9 +75,6 @@ public class AtsAnalyzer {
         return sonuc;
     }
 
-    /**
-     * Türkçe karakterleri ve büyük/küçük harf farklarını standardize eder.
-     */
     private static String normalizeEt(String metin) {
         if (metin == null) return "";
         return metin.toLowerCase(new Locale("tr", "TR"))

@@ -17,34 +17,22 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
 
-/**
- * Android'in yerleşik PdfDocument ve Canvas sınıfını kullanarak
- * A4 boyutunda (595 x 842 pt) vektörel, yüksek çözünürlüklü PDF CV üreten yardımcı sınıf.
- * İki farklı sayfa düzenini destekler:
- *  - duzenIndex == 0: Klasik Tek Sütunlu Kurumsal Düzen
- *  - duzenIndex == 1: Modern İki Sütunlu (Sidebar) Düzen
- */
+// A4 PDF çizim motoru (Tek sütun ve İki sütun)
 public class PdfGenerator {
 
     public static final int A4_WIDTH = 595;
     public static final int A4_HEIGHT = 842;
     private static final int MARGIN = 36;
 
-    /**
-     * Seçilen şablona göre ana tema rengini döndürür.
-     */
     public static int getirTemaRengi(int sablonIndex) {
         if (sablonIndex == 1) {
-            return Color.parseColor("#0F766E"); // Modern Turkuaz
+            return Color.parseColor("#0F766E");
         } else if (sablonIndex == 2) {
-            return Color.parseColor("#881337"); // Akademik Bordo
+            return Color.parseColor("#881337");
         }
-        return Color.parseColor("#1E3A8A"); // Klasik Mavi
+        return Color.parseColor("#1E3A8A");
     }
 
-    /**
-     * Verilen OutputStream'e (MediaStore veya yerel dosya) A4 PDF CV yazar.
-     */
     public static void olusturPdf(CvModel cv, OutputStream outputStream) throws IOException {
         PdfDocument document = new PdfDocument();
         PdfDocument.PageInfo pageInfo = new PdfDocument.PageInfo.Builder(A4_WIDTH, A4_HEIGHT, 1).create();
@@ -62,9 +50,7 @@ public class PdfGenerator {
         document.close();
     }
 
-    /**
-     * Düzen 0: Klasik Tek Sütunlu Kurumsal A4 CV
-     */
+    // Klasik tek sütunlu düzen
     private static void cizKlasikTekSutunDuzen(Canvas canvas, CvModel cv) {
         int temaRengi = getirTemaRengi(cv.sablonIndex);
 
@@ -72,19 +58,16 @@ public class PdfGenerator {
         bgPaint.setColor(Color.WHITE);
         canvas.drawRect(0, 0, A4_WIDTH, A4_HEIGHT, bgPaint);
 
-        // Üst Başlık Bandı (Header)
         Paint headerPaint = new Paint();
         headerPaint.setColor(temaRengi);
         int headerHeight = 132;
         canvas.drawRect(0, 0, A4_WIDTH, headerHeight, headerPaint);
 
-        // Sol Üst: Profil Fotoğrafı veya Baş Harf Monogram Avatarı
         Bitmap avatarBmp = getirAvatarBitmap(cv, temaRengi);
         Paint imgPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
         RectF avatarHedef = new RectF(MARGIN, 24, MARGIN + 78, 102);
         canvas.drawBitmap(avatarBmp, null, avatarHedef, imgPaint);
 
-        // Sağ Üst: Dijital Doğrulama Karekodu (Matrix Badge)
         if (cv.karekodGoster) {
             Bitmap qrBmp = CvBadgeGenerator.olusturDijitalKarekod(cv.getirKarekodVerisi(), 200, temaRengi);
             RectF qrHedef = new RectF(A4_WIDTH - MARGIN - 74, 22, A4_WIDTH - MARGIN, 96);
@@ -99,7 +82,6 @@ public class PdfGenerator {
 
         int textStartX = MARGIN + 92;
 
-        // İsim Soyisim
         TextPaint namePaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
         namePaint.setColor(Color.WHITE);
         namePaint.setTextSize(20f);
@@ -107,7 +89,6 @@ public class PdfGenerator {
         String adSoyad = cv.adSoyad.isEmpty() ? "AD SOYAD" : cv.adSoyad.toUpperCase();
         canvas.drawText(adSoyad, textStartX, 44, namePaint);
 
-        // Ünvan ve Çalışma Tercihi
         TextPaint titlePaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
         titlePaint.setColor(Color.parseColor("#E2E8F0"));
         titlePaint.setTextSize(12f);
@@ -117,7 +98,6 @@ public class PdfGenerator {
         }
         canvas.drawText(unvanMetni, textStartX, 66, titlePaint);
 
-        // İletişim Bilgileri
         TextPaint contactPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
         contactPaint.setColor(Color.parseColor("#CBD5E1"));
         contactPaint.setTextSize(10f);
@@ -187,19 +167,15 @@ public class PdfGenerator {
         cizAltBilgi(canvas, cv, MARGIN);
     }
 
-    /**
-     * Düzen 1: Modern İki Sütunlu (Sol Renkli Sidebar + Sağ Beyaz İçerik) A4 CV
-     */
+    // Modern iki sütunlu (sidebar) düzen
     private static void cizModernIkiSutunDuzen(Canvas canvas, CvModel cv) {
         int temaRengi = getirTemaRengi(cv.sablonIndex);
         int sidebarWidth = 195;
 
-        // Arka plan beyaz
         Paint bgPaint = new Paint();
         bgPaint.setColor(Color.WHITE);
         canvas.drawRect(0, 0, A4_WIDTH, A4_HEIGHT, bgPaint);
 
-        // Sol Sidebar Bandı
         Paint sidebarPaint = new Paint();
         sidebarPaint.setColor(temaRengi);
         canvas.drawRect(0, 0, sidebarWidth, A4_HEIGHT, sidebarPaint);
@@ -208,7 +184,6 @@ public class PdfGenerator {
         int sideContentWidth = sidebarWidth - (sideMargin * 2);
         int sideY = 32;
 
-        // Sidebar: Ortalanmış Avatar
         Bitmap avatarBmp = getirAvatarBitmap(cv, temaRengi);
         Paint imgPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
         float avatarSize = 86f;
@@ -218,7 +193,7 @@ public class PdfGenerator {
 
         boolean en = cv.ingilizceCikti;
 
-        // Sidebar: İletişim
+        // Sol sütun içeriği
         sideY = cizSidebarBaslik(canvas, en ? "CONTACT" : "İLETİŞİM", sideMargin, sidebarWidth - sideMargin, sideY);
         if (!cv.email.isEmpty()) {
             sideY = cizParagraf(canvas, (en ? "Email:\n" : "E-posta:\n") + cv.email, sideMargin, sideY, sideContentWidth, 9.2f, Color.parseColor("#E2E8F0"), false);
@@ -237,7 +212,6 @@ public class PdfGenerator {
         }
         sideY += 16;
 
-        // Sidebar: Teknik Yetenekler
         if (!cv.yetenekler.trim().isEmpty()) {
             sideY = cizSidebarBaslik(canvas, en ? "TECHNICAL SKILLS" : "TEKNİK YETENEKLER", sideMargin, sidebarWidth - sideMargin, sideY);
             String[] yetenekler = cv.yetenekler.split(",");
@@ -253,7 +227,6 @@ public class PdfGenerator {
             sideY += 16;
         }
 
-        // Sidebar: Yabancı Diller ve Çalışma Tercihi
         if (!cv.yabanciDil.trim().isEmpty()) {
             sideY = cizSidebarBaslik(canvas, en ? "LANGUAGES" : "YABANCI DİL", sideMargin, sidebarWidth - sideMargin, sideY);
             sideY = cizParagraf(canvas, cv.yabanciDil, sideMargin, sideY, sideContentWidth, 9.5f, Color.parseColor("#E2E8F0"), false);
@@ -265,7 +238,6 @@ public class PdfGenerator {
             cizParagraf(canvas, cv.calismaTipi, sideMargin, sideY, sideContentWidth, 9.5f, Color.parseColor("#E2E8F0"), false);
         }
 
-        // Sidebar Alt: Dijital Karekod
         if (cv.karekodGoster) {
             Bitmap qrBmp = CvBadgeGenerator.olusturDijitalKarekod(cv.getirKarekodVerisi(), 200, temaRengi);
             float qrSize = 76f;
@@ -280,53 +252,46 @@ public class PdfGenerator {
             canvas.drawText(en ? "DIGITAL VERIFY" : "DİJİTAL DOĞRULAMA", sidebarWidth / 2f, qrTop + qrSize + 14, qrLabel);
         }
 
-        // Sağ Ana Sütun
+        // Sağ ana sütun
         int rightX = sidebarWidth + 24;
         int rightEnd = A4_WIDTH - 28;
         int rightWidth = rightEnd - rightX;
         int rightY = 44;
 
-        // İsim & Ünvan
         String adSoyad = cv.adSoyad.isEmpty() ? "AD SOYAD" : cv.adSoyad.toUpperCase();
         rightY = cizParagraf(canvas, adSoyad, rightX, rightY, rightWidth, 21f, temaRengi, true);
 
         String unvanMetni = cv.unvan.isEmpty() ? (en ? "Computer Engineer" : "Bilgisayar Mühendisi") : cv.unvan;
         rightY = cizParagraf(canvas, unvanMetni, rightX, rightY + 2, rightWidth, 12f, Color.parseColor("#475569"), false);
 
-        // Vurgu çizgisi
         Paint accentLine = new Paint();
         accentLine.setColor(temaRengi);
         accentLine.setStrokeWidth(2.5f);
         canvas.drawLine(rightX, rightY + 6, rightX + 64, rightY + 6, accentLine);
         rightY += 24;
 
-        // Özet
         if (!cv.ozet.trim().isEmpty()) {
             rightY = cizBolumBasligi(canvas, en ? "PROFESSIONAL SUMMARY" : "PROFESYONEL ÖZET", temaRengi, rightX, rightEnd, rightY);
             rightY = cizParagraf(canvas, cv.ozet, rightX, rightY, rightWidth, 10f, Color.parseColor("#1E293B"), false);
             rightY += 14;
         }
 
-        // Eğitim
         rightY = cizBolumBasligi(canvas, en ? "EDUCATION" : "EĞİTİM BİLGİLERİ", temaRengi, rightX, rightEnd, rightY);
         rightY = cizEgitimIcerigi(canvas, cv, rightX, rightY, rightWidth);
         rightY += 14;
 
-        // İş ve Staj Deneyimi
         if (!cv.deneyimKurum.trim().isEmpty() || !cv.deneyimAciklama.trim().isEmpty()) {
             rightY = cizBolumBasligi(canvas, en ? "WORK & INTERNSHIP EXPERIENCE" : "İŞ VE STAJ DENEYİMİ", temaRengi, rightX, rightEnd, rightY);
             rightY = cizDeneyimIcerigi(canvas, cv, rightX, rightY, rightWidth);
             rightY += 14;
         }
 
-        // Projeler ve Sertifikalar
         if (!cv.projeler.trim().isEmpty()) {
             rightY = cizBolumBasligi(canvas, en ? "PROJECTS & CERTIFICATIONS" : "PROJELER VE SERTİFİKALAR", temaRengi, rightX, rightEnd, rightY);
             rightY = cizParagraf(canvas, cv.projeler, rightX, rightY, rightWidth, 9.8f, Color.parseColor("#1E293B"), false);
             rightY += 14;
         }
 
-        // Referanslar
         rightY = cizBolumBasligi(canvas, en ? "REFERENCES" : "REFERANSLAR", temaRengi, rightX, rightEnd, rightY);
         String refMetni = cv.referanslar.trim().isEmpty()
                 ? (en ? "References available upon request." : "Talep edilmesi halinde referans bilgileri paylaşılacaktır.")
@@ -398,9 +363,6 @@ public class PdfGenerator {
         canvas.drawText(metin, startX, A4_HEIGHT - 20, footerPaint);
     }
 
-    /**
-     * Paylaşım için önbellekte (cache) geçici PDF dosyası oluşturur.
-     */
     public static File olusturGeciciPdfDosyasi(File cacheDir, CvModel cv) throws IOException {
         File pdfDir = new File(cacheDir, "pdfs");
         if (!pdfDir.exists()) {
@@ -415,9 +377,6 @@ public class PdfGenerator {
         return pdfFile;
     }
 
-    /**
-     * Uygulama içi "Kayıtlı PDF Geçmişi" için dahili hafızaya (files/pdfs) kalıcı kopya kaydeder.
-     */
     public static File kaydetGecmisPdfDosyasi(File filesDir, CvModel cv, String dosyaAdi) throws IOException {
         File pdfDir = new File(filesDir, "pdfs");
         if (!pdfDir.exists()) {

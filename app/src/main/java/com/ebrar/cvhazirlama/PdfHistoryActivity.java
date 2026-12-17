@@ -23,15 +23,11 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 
-/**
- * Uygulama içinde daha önce oluşturulan ve SQLite veritabanına (cv_hazirlama.db)
- * kaydedilen CV PDF kayıtlarını ListView ile listeleyen, açma / paylaşma / silme
- * işlemleri sunan geçmiş ekranı.
- */
+// Kayıtlı CV PDF geçmişi ekranı (SQLite + ListView)
 public class PdfHistoryActivity extends AppCompatActivity {
 
     private static class GecmisOgesi {
-        long dbId; // -1 ise yalnızca diskte bulunan eski dosya
+        long dbId;
         File dosya;
         String gorunenMetin;
     }
@@ -76,7 +72,7 @@ public class PdfHistoryActivity extends AppCompatActivity {
         SimpleDateFormat sdf = new SimpleDateFormat("dd.MM.yyyy HH:mm", new Locale("tr", "TR"));
         Set<String> eklenenYollar = new HashSet<>();
 
-        // 1. Öncelikle SQLite veritabanından zengin kayıtları çek
+        // SQLite kayıtlarını oku
         List<CvDatabaseHelper.PdfRecord> dbKayitlari = dbHelper.tumKayitlariGetir();
         for (CvDatabaseHelper.PdfRecord rec : dbKayitlari) {
             File f = new File(rec.dosyaYolu);
@@ -92,12 +88,10 @@ public class PdfHistoryActivity extends AppCompatActivity {
                 ogeler.add(oge);
                 eklenenYollar.add(f.getAbsolutePath());
             } else {
-                // Diskten silinmiş kaydı veritabanından da temizle
                 dbHelper.kayitSil(rec.id);
             }
         }
 
-        // 2. Veritabanı eklenmeden önce kaydedilmiş dahili PDF dosyaları varsa onları da listele
         File pdfDir = new File(getFilesDir(), "pdfs");
         if (pdfDir.exists() && pdfDir.isDirectory()) {
             File[] dosyalar = pdfDir.listFiles((dir, name) -> name.toLowerCase(Locale.ROOT).endsWith(".pdf"));

@@ -26,6 +26,7 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.OutputStream;
 
+// CV önizleme ve PDF oluşturma ekranı
 public class PreviewActivity extends AppCompatActivity {
 
     private CvModel cv;
@@ -79,7 +80,6 @@ public class PreviewActivity extends AppCompatActivity {
     private void onizlemeyiDoldur() {
         int temaRengi = PdfGenerator.getirTemaRengi(cv.sablonIndex);
 
-        // Skor ve Şablon Etiketi
         TextView tvSkorBaslik = findViewById(R.id.tvSkorBaslik);
         TextView tvSablonEtiket = findViewById(R.id.tvSablonEtiket);
         ProgressBar pbSkor = findViewById(R.id.pbSkor);
@@ -97,7 +97,7 @@ public class PreviewActivity extends AppCompatActivity {
         tvSablonEtiket.setText(sablonlar[idx] + " • " + duzenKisa + " • " + dilKisa);
         tvSablonEtiket.setTextColor(temaRengi);
 
-        // ATS Anahtar Kelime Uyumluluk Analizi
+        // ATS analizi
         TextView tvAtsBaslik = findViewById(R.id.tvAtsBaslik);
         TextView tvAtsDetay = findViewById(R.id.tvAtsDetay);
         AtsAnalyzer.AtsResult ats = AtsAnalyzer.analizEt(cv);
@@ -114,11 +114,9 @@ public class PreviewActivity extends AppCompatActivity {
         }
         tvAtsDetay.setText(atsDetay.toString());
 
-        // CV Kağıdı Üst Başlık ve Tema Renkleri
         LinearLayout layoutCvHeader = findViewById(R.id.layoutCvHeader);
         layoutCvHeader.setBackgroundColor(temaRengi);
 
-        // Avatar veya Monogram Baş Harf
         ImageView ivCvAvatar = findViewById(R.id.ivCvAvatar);
         Bitmap avatarBmp = null;
         if (cv.fotoYolu != null && !cv.fotoYolu.isEmpty()) {
@@ -132,7 +130,6 @@ public class PreviewActivity extends AppCompatActivity {
         }
         ivCvAvatar.setImageBitmap(avatarBmp);
 
-        // Dijital Doğrulama Karekodu (Matrix Badge)
         ImageView ivCvKarekod = findViewById(R.id.ivCvKarekod);
         if (cv.karekodGoster) {
             ivCvKarekod.setVisibility(View.VISIBLE);
@@ -165,7 +162,6 @@ public class PreviewActivity extends AppCompatActivity {
             tvHeaderReferanslar.setText("REFERENCES");
         }
 
-        // İçerik Alanları
         TextView tvCvAdSoyad = findViewById(R.id.tvCvAdSoyad);
         TextView tvCvUnvan = findViewById(R.id.tvCvUnvan);
         TextView tvCvIletisim = findViewById(R.id.tvCvIletisim);
@@ -232,10 +228,9 @@ public class PreviewActivity extends AppCompatActivity {
         String dosyaAdi = "CV_" + temizIsim + "_" + System.currentTimeMillis() + ".pdf";
 
         try {
-            // 1. Uygulama içi geçmiş ekranı için dahili kopyayı kaydet
+            // Dahili arşiv ve SQLite kaydı
             File dahiliPdf = PdfGenerator.kaydetGecmisPdfDosyasi(getFilesDir(), cv, dosyaAdi);
 
-            // 2. SQLite Veritabanına (cv_hazirlama.db) meta veriyi kaydet
             String[] sablonlar = {"Klasik Mavi", "Modern Turkuaz", "Akademik Bordo"};
             int sIdx = (cv.sablonIndex >= 0 && cv.sablonIndex < sablonlar.length) ? cv.sablonIndex : 0;
             String sablonBilgi = sablonlar[sIdx]
@@ -257,7 +252,7 @@ public class PreviewActivity extends AppCompatActivity {
             );
             dbHelper.close();
 
-            // 3. Cihazın Downloads (İndirilenler) klasörüne MediaStore ile kaydet
+            // Downloads klasörüne kaydet
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 ContentValues values = new ContentValues();
                 values.put(MediaStore.MediaColumns.DISPLAY_NAME, dosyaAdi);
@@ -283,7 +278,7 @@ public class PreviewActivity extends AppCompatActivity {
                 Toast.makeText(this, "PDF kaydedildi:\n" + pdfFile.getAbsolutePath(), Toast.LENGTH_LONG).show();
             }
 
-            // 4. Dinamik BroadcastReceiver'a özel yayın gönder
+            // BroadcastReceiver bildirimi
             Intent broadcastIntent = new Intent(CvPdfBroadcastReceiver.ACTION_PDF_OLUSTURULDU);
             broadcastIntent.setPackage(getPackageName());
             broadcastIntent.putExtra(CvPdfBroadcastReceiver.EXTRA_DOSYA_ADI, dosyaAdi);

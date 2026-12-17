@@ -9,11 +9,7 @@ import android.database.sqlite.SQLiteOpenHelper;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Android'in yerleşik SQLite veritabanını (SQLiteOpenHelper) kullanarak
- * oluşturulan CV PDF kayıtlarının geçmişini (Ad Soyad, Şablon, Düzen, Kalite Skoru,
- * ATS Skoru, Dosya Adı, Dosya Yolu ve Tarih) cihazda kalıcı olarak saklayan sınıf.
- */
+// SQLite veritabanı yardımcı sınıfı
 public class CvDatabaseHelper extends SQLiteOpenHelper {
 
     private static final String DATABASE_NAME = "cv_hazirlama.db";
@@ -67,9 +63,6 @@ public class CvDatabaseHelper extends SQLiteOpenHelper {
         onCreate(db);
     }
 
-    /**
-     * Oluşturulan bir PDF CV kaydını SQLite veritabanına ekler (INSERT).
-     */
     public long kayitEkle(String adSoyad, String unvan, String sablon,
                           int kaliteSkoru, int atsSkoru,
                           String dosyaAdi, String dosyaYolu) {
@@ -86,9 +79,6 @@ public class CvDatabaseHelper extends SQLiteOpenHelper {
         return db.insert(TABLE_PDF_HISTORY, null, values);
     }
 
-    /**
-     * Tüm kayıtlı PDF geçmişini en yeniden en eskiye sıralı olarak getirir (SELECT).
-     */
     public List<PdfRecord> tumKayitlariGetir() {
         List<PdfRecord> liste = new ArrayList<>();
         SQLiteDatabase db = this.getReadableDatabase();
@@ -121,17 +111,11 @@ public class CvDatabaseHelper extends SQLiteOpenHelper {
         return liste;
     }
 
-    /**
-     * Belirli bir PDF kaydını ID'sine göre SQLite veritabanından siler (DELETE).
-     */
     public void kayitSil(long id) {
         SQLiteDatabase db = this.getWritableDatabase();
         db.delete(TABLE_PDF_HISTORY, COL_ID + " = ?", new String[]{String.valueOf(id)});
     }
 
-    /**
-     * Veritabanındaki toplam kayıtlı PDF sayısını döndürür.
-     */
     public int toplamKayitSayisi() {
         SQLiteDatabase db = this.getReadableDatabase();
         Cursor cursor = db.rawQuery("SELECT COUNT(*) FROM " + TABLE_PDF_HISTORY, null);

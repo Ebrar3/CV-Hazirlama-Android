@@ -33,6 +33,7 @@ import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
 
+// Ana CV form ekranı
 public class MainActivity extends AppCompatActivity {
 
     private static final String PREFS_BASE_NAME = "CvTaslakPrefs_Profil_";
@@ -335,7 +336,7 @@ public class MainActivity extends AppCompatActivity {
         etKonum.setText("Ankara, Türkiye");
         etLinkler.setText("github.com/Ebrar3 | linkedin.com/in/ebrar");
 
-        spEgitimSeviyesi.setSelection(0); // Lisans
+        spEgitimSeviyesi.setSelection(0);
         etOkul.setText("Ankara Üniversitesi");
         etBolum.setText("Bilgisayar Mühendisliği");
         etMezuniyetYili.setText("2023 - 2027");
@@ -345,7 +346,6 @@ public class MainActivity extends AppCompatActivity {
         cbKarekodGoster.setChecked(true);
 
         if (profilIndex == 1) {
-            // Profil 2: Yapay Zeka & Veri Bilimi
             etUnvan.setText("Yapay Zeka & Makine Öğrenmesi Mühendis Adayı");
             etOzet.setText("Veri bilimi, derin öğrenme ve doğal dil işleme modellerinin geliştirilmesi üzerine odaklanan, Python ekosisteminde uçtan uca yapay zeka çözümleri üreten Bilgisayar Mühendisliği öğrencisi.");
             etDeneyimKurum.setText("Yapay Zeka Araştırma Laboratuvarı");
@@ -359,12 +359,11 @@ public class MainActivity extends AppCompatActivity {
             cbSqlGit.setChecked(true);
             etEkYetenekler.setText("PyTorch, TensorFlow, Veri Analizi, FastAPI, Docker");
             rgCalismaTipi.check(R.id.rbHibrit);
-            spSablon.setSelection(1); // Modern Turkuaz
-            spDuzen.setSelection(1); // Modern İki Sütun (Sidebar)
-            spHedefPozisyon.setSelection(1); // Yapay Zeka & Veri Bilimi
+            spSablon.setSelection(1);
+            spDuzen.setSelection(1);
+            spHedefPozisyon.setSelection(1);
             etOzelAnahtarKelimeler.setText("FastAPI, Docker");
         } else if (profilIndex == 2) {
-            // Profil 3: Akademik / Staj Başvurusu
             etUnvan.setText("Bilgisayar Mühendisliği Lisans Öğrencisi");
             etOzet.setText("Ankara Üniversitesi Bilgisayar Mühendisliği bölümünde algoritma tasarımı, mobil sistemler ve yazılım mühendisliği temellerini güçlü akademik başarı ile sürdüren mühendis adayı.");
             etDeneyimKurum.setText("Ankara Üniversitesi Bilgisayar Topluluğu");
@@ -378,12 +377,11 @@ public class MainActivity extends AppCompatActivity {
             cbSqlGit.setChecked(true);
             etEkYetenekler.setText("Nesne Yönelimli Programlama, Veri Yapıları, Algoritmalar, LaTeX");
             rgCalismaTipi.check(R.id.rbStajyer);
-            spSablon.setSelection(2); // Akademik Bordo
-            spDuzen.setSelection(0); // Klasik Tek Sütun
-            spHedefPozisyon.setSelection(3); // Genel Bilgisayar Mühendisliği
+            spSablon.setSelection(2);
+            spDuzen.setSelection(0);
+            spHedefPozisyon.setSelection(3);
             etOzelAnahtarKelimeler.setText("LaTeX, Algoritma");
         } else {
-            // Profil 1: Genel / Mobil Geliştirici
             etUnvan.setText("Bilgisayar Mühendisi Adayı & Mobil Geliştirici");
             etOzet.setText("Ankara Üniversitesi Bilgisayar Mühendisliği bölümünde öğrenim gören, Android mobil uygulama geliştirme, nesne yönelimli programlama ve yazılım mühendisliği alanlarında projeler geliştiren tutkulu mühendis adayı.");
             etDeneyimKurum.setText("Teknokent Yazılım A.Ş.");
@@ -397,9 +395,9 @@ public class MainActivity extends AppCompatActivity {
             cbSqlGit.setChecked(true);
             etEkYetenekler.setText("REST API, Material Design, Veri Yapıları ve Algoritmalar");
             rgCalismaTipi.check(R.id.rbTamZamanli);
-            spSablon.setSelection(0); // Klasik Mavi
-            spDuzen.setSelection(1); // Modern İki Sütun (Sidebar)
-            spHedefPozisyon.setSelection(0); // Android / Mobil Geliştirici
+            spSablon.setSelection(0);
+            spDuzen.setSelection(1);
+            spHedefPozisyon.setSelection(0);
             etOzelAnahtarKelimeler.setText("PdfDocument, Canvas");
         }
         guncelleProfilFotoGorunumu();
@@ -482,7 +480,6 @@ public class MainActivity extends AppCompatActivity {
         profilDegisimiYukleniyor = true;
         SharedPreferences prefs = getSharedPreferences(PREFS_BASE_NAME + profilIndex, MODE_PRIVATE);
 
-        // İlk sürümdeki tekli "CvTaslakPrefs" verisi varsa 0. profile otomatik taşı
         if (!prefs.contains("adSoyad") && profilIndex == 0) {
             SharedPreferences eskiPrefs = getSharedPreferences("CvTaslakPrefs", MODE_PRIVATE);
             if (eskiPrefs.contains("adSoyad")) {
