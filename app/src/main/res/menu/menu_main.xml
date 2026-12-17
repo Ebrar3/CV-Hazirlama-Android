@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <item
+        android:id="@+id/menu_ornek_doldur"
+        android:title="Örnek Veri Doldur"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/menu_pdf_gecmisi"
+        android:title="Kayıtlı PDF Geçmişi (SQLite)"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/menu_hakkinda"
+        android:title="Uygulama Hakkında"
+        app:showAsAction="never" />
+
+</menu>

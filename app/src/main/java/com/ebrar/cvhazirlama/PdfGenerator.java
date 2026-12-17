@@ -94,7 +94,7 @@ public class PdfGenerator {
             qrLabelPaint.setColor(Color.parseColor("#DBEAFE"));
             qrLabelPaint.setTextSize(7.5f);
             qrLabelPaint.setTextAlign(Paint.Align.CENTER);
-            canvas.drawText("DİJİTAL KAREKOD", A4_WIDTH - MARGIN - 37, 109, qrLabelPaint);
+            canvas.drawText(cv.ingilizceCikti ? "DIGITAL VERIFY" : "DİJİTAL KAREKOD", A4_WIDTH - MARGIN - 37, 109, qrLabelPaint);
         }
 
         int textStartX = MARGIN + 92;
@@ -140,46 +140,47 @@ public class PdfGenerator {
 
         int currentY = headerHeight + 24;
         int contentWidth = A4_WIDTH - (MARGIN * 2);
+        boolean en = cv.ingilizceCikti;
 
         if (!cv.ozet.trim().isEmpty()) {
-            currentY = cizBolumBasligi(canvas, "PROFESYONEL ÖZET", temaRengi, MARGIN, A4_WIDTH - MARGIN, currentY);
+            currentY = cizBolumBasligi(canvas, en ? "PROFESSIONAL SUMMARY" : "PROFESYONEL ÖZET", temaRengi, MARGIN, A4_WIDTH - MARGIN, currentY);
             currentY = cizParagraf(canvas, cv.ozet, MARGIN, currentY, contentWidth, 10.5f, Color.parseColor("#1E293B"), false);
             currentY += 14;
         }
 
-        currentY = cizBolumBasligi(canvas, "EĞİTİM BİLGİLERİ", temaRengi, MARGIN, A4_WIDTH - MARGIN, currentY);
+        currentY = cizBolumBasligi(canvas, en ? "EDUCATION" : "EĞİTİM BİLGİLERİ", temaRengi, MARGIN, A4_WIDTH - MARGIN, currentY);
         currentY = cizEgitimIcerigi(canvas, cv, MARGIN, currentY, contentWidth);
         currentY += 14;
 
         if (!cv.deneyimKurum.trim().isEmpty() || !cv.deneyimAciklama.trim().isEmpty()) {
-            currentY = cizBolumBasligi(canvas, "İŞ VE STAJ DENEYİMİ", temaRengi, MARGIN, A4_WIDTH - MARGIN, currentY);
+            currentY = cizBolumBasligi(canvas, en ? "WORK & INTERNSHIP EXPERIENCE" : "İŞ VE STAJ DENEYİMİ", temaRengi, MARGIN, A4_WIDTH - MARGIN, currentY);
             currentY = cizDeneyimIcerigi(canvas, cv, MARGIN, currentY, contentWidth);
             currentY += 14;
         }
 
         if (!cv.projeler.trim().isEmpty()) {
-            currentY = cizBolumBasligi(canvas, "PROJELER VE SERTİFİKALAR", temaRengi, MARGIN, A4_WIDTH - MARGIN, currentY);
+            currentY = cizBolumBasligi(canvas, en ? "PROJECTS & CERTIFICATIONS" : "PROJELER VE SERTİFİKALAR", temaRengi, MARGIN, A4_WIDTH - MARGIN, currentY);
             currentY = cizParagraf(canvas, cv.projeler, MARGIN, currentY, contentWidth, 10f, Color.parseColor("#1E293B"), false);
             currentY += 14;
         }
 
-        currentY = cizBolumBasligi(canvas, "TEKNİK YETENEKLER VE YABANCI DİL", temaRengi, MARGIN, A4_WIDTH - MARGIN, currentY);
+        currentY = cizBolumBasligi(canvas, en ? "TECHNICAL SKILLS & LANGUAGES" : "TEKNİK YETENEKLER VE YABANCI DİL", temaRengi, MARGIN, A4_WIDTH - MARGIN, currentY);
         if (!cv.yetenekler.trim().isEmpty()) {
-            currentY = cizParagraf(canvas, "Teknik Yetenekler: " + cv.yetenekler, MARGIN, currentY, contentWidth, 10f, Color.parseColor("#0F172A"), false);
+            currentY = cizParagraf(canvas, (en ? "Technical Skills: " : "Teknik Yetenekler: ") + cv.yetenekler, MARGIN, currentY, contentWidth, 10f, Color.parseColor("#0F172A"), false);
             currentY += 3;
         }
         if (!cv.yabanciDil.trim().isEmpty()) {
-            currentY = cizParagraf(canvas, "Yabancı Dil: " + cv.yabanciDil, MARGIN, currentY, contentWidth, 10f, Color.parseColor("#0F172A"), false);
+            currentY = cizParagraf(canvas, (en ? "Languages: " : "Yabancı Dil: ") + cv.yabanciDil, MARGIN, currentY, contentWidth, 10f, Color.parseColor("#0F172A"), false);
             currentY += 3;
         }
         if (!cv.calismaTipi.trim().isEmpty()) {
-            currentY = cizParagraf(canvas, "Çalışma Tercihi: " + cv.calismaTipi, MARGIN, currentY, contentWidth, 10f, Color.parseColor("#475569"), false);
+            currentY = cizParagraf(canvas, (en ? "Work Preference: " : "Çalışma Tercihi: ") + cv.calismaTipi, MARGIN, currentY, contentWidth, 10f, Color.parseColor("#475569"), false);
         }
         currentY += 14;
 
-        currentY = cizBolumBasligi(canvas, "REFERANSLAR", temaRengi, MARGIN, A4_WIDTH - MARGIN, currentY);
+        currentY = cizBolumBasligi(canvas, en ? "REFERENCES" : "REFERANSLAR", temaRengi, MARGIN, A4_WIDTH - MARGIN, currentY);
         String refMetni = cv.referanslar.trim().isEmpty()
-                ? "Talep edilmesi halinde referans bilgileri paylaşılacaktır."
+                ? (en ? "References available upon request." : "Talep edilmesi halinde referans bilgileri paylaşılacaktır.")
                 : cv.referanslar;
         cizParagraf(canvas, refMetni, MARGIN, currentY, contentWidth, 10f, Color.parseColor("#1E293B"), false);
 
@@ -215,28 +216,30 @@ public class PdfGenerator {
         canvas.drawBitmap(avatarBmp, null, new RectF(avatarLeft, sideY, avatarLeft + avatarSize, sideY + avatarSize), imgPaint);
         sideY += (int) avatarSize + 20;
 
+        boolean en = cv.ingilizceCikti;
+
         // Sidebar: İletişim
-        sideY = cizSidebarBaslik(canvas, "İLETİŞİM", sideMargin, sidebarWidth - sideMargin, sideY);
+        sideY = cizSidebarBaslik(canvas, en ? "CONTACT" : "İLETİŞİM", sideMargin, sidebarWidth - sideMargin, sideY);
         if (!cv.email.isEmpty()) {
-            sideY = cizParagraf(canvas, "E-posta:\n" + cv.email, sideMargin, sideY, sideContentWidth, 9.2f, Color.parseColor("#E2E8F0"), false);
+            sideY = cizParagraf(canvas, (en ? "Email:\n" : "E-posta:\n") + cv.email, sideMargin, sideY, sideContentWidth, 9.2f, Color.parseColor("#E2E8F0"), false);
             sideY += 4;
         }
         if (!cv.telefon.isEmpty()) {
-            sideY = cizParagraf(canvas, "Telefon:\n" + cv.telefon, sideMargin, sideY, sideContentWidth, 9.2f, Color.parseColor("#E2E8F0"), false);
+            sideY = cizParagraf(canvas, (en ? "Phone:\n" : "Telefon:\n") + cv.telefon, sideMargin, sideY, sideContentWidth, 9.2f, Color.parseColor("#E2E8F0"), false);
             sideY += 4;
         }
         if (!cv.konum.isEmpty()) {
-            sideY = cizParagraf(canvas, "Konum:\n" + cv.konum, sideMargin, sideY, sideContentWidth, 9.2f, Color.parseColor("#E2E8F0"), false);
+            sideY = cizParagraf(canvas, (en ? "Location:\n" : "Konum:\n") + cv.konum, sideMargin, sideY, sideContentWidth, 9.2f, Color.parseColor("#E2E8F0"), false);
             sideY += 4;
         }
         if (!cv.linkler.isEmpty()) {
-            sideY = cizParagraf(canvas, "Bağlantılar:\n" + cv.linkler, sideMargin, sideY, sideContentWidth, 9f, Color.parseColor("#CBD5E1"), false);
+            sideY = cizParagraf(canvas, (en ? "Links:\n" : "Bağlantılar:\n") + cv.linkler, sideMargin, sideY, sideContentWidth, 9f, Color.parseColor("#CBD5E1"), false);
         }
         sideY += 16;
 
         // Sidebar: Teknik Yetenekler
         if (!cv.yetenekler.trim().isEmpty()) {
-            sideY = cizSidebarBaslik(canvas, "TEKNİK YETENEKLER", sideMargin, sidebarWidth - sideMargin, sideY);
+            sideY = cizSidebarBaslik(canvas, en ? "TECHNICAL SKILLS" : "TEKNİK YETENEKLER", sideMargin, sidebarWidth - sideMargin, sideY);
             String[] yetenekler = cv.yetenekler.split(",");
             StringBuilder maddeYetenek = new StringBuilder();
             for (String y : yetenekler) {
@@ -252,13 +255,13 @@ public class PdfGenerator {
 
         // Sidebar: Yabancı Diller ve Çalışma Tercihi
         if (!cv.yabanciDil.trim().isEmpty()) {
-            sideY = cizSidebarBaslik(canvas, "YABANCI DİL", sideMargin, sidebarWidth - sideMargin, sideY);
+            sideY = cizSidebarBaslik(canvas, en ? "LANGUAGES" : "YABANCI DİL", sideMargin, sidebarWidth - sideMargin, sideY);
             sideY = cizParagraf(canvas, cv.yabanciDil, sideMargin, sideY, sideContentWidth, 9.5f, Color.parseColor("#E2E8F0"), false);
             sideY += 14;
         }
 
         if (!cv.calismaTipi.trim().isEmpty()) {
-            sideY = cizSidebarBaslik(canvas, "ÇALIŞMA TERCİHİ", sideMargin, sidebarWidth - sideMargin, sideY);
+            sideY = cizSidebarBaslik(canvas, en ? "WORK PREFERENCE" : "ÇALIŞMA TERCİHİ", sideMargin, sidebarWidth - sideMargin, sideY);
             cizParagraf(canvas, cv.calismaTipi, sideMargin, sideY, sideContentWidth, 9.5f, Color.parseColor("#E2E8F0"), false);
         }
 
@@ -274,7 +277,7 @@ public class PdfGenerator {
             qrLabel.setColor(Color.parseColor("#CBD5E1"));
             qrLabel.setTextSize(8f);
             qrLabel.setTextAlign(Paint.Align.CENTER);
-            canvas.drawText("DİJİTAL DOĞRULAMA", sidebarWidth / 2f, qrTop + qrSize + 14, qrLabel);
+            canvas.drawText(en ? "DIGITAL VERIFY" : "DİJİTAL DOĞRULAMA", sidebarWidth / 2f, qrTop + qrSize + 14, qrLabel);
         }
 
         // Sağ Ana Sütun
@@ -287,7 +290,7 @@ public class PdfGenerator {
         String adSoyad = cv.adSoyad.isEmpty() ? "AD SOYAD" : cv.adSoyad.toUpperCase();
         rightY = cizParagraf(canvas, adSoyad, rightX, rightY, rightWidth, 21f, temaRengi, true);
 
-        String unvanMetni = cv.unvan.isEmpty() ? "Bilgisayar Mühendisi" : cv.unvan;
+        String unvanMetni = cv.unvan.isEmpty() ? (en ? "Computer Engineer" : "Bilgisayar Mühendisi") : cv.unvan;
         rightY = cizParagraf(canvas, unvanMetni, rightX, rightY + 2, rightWidth, 12f, Color.parseColor("#475569"), false);
 
         // Vurgu çizgisi
@@ -299,34 +302,34 @@ public class PdfGenerator {
 
         // Özet
         if (!cv.ozet.trim().isEmpty()) {
-            rightY = cizBolumBasligi(canvas, "PROFESYONEL ÖZET", temaRengi, rightX, rightEnd, rightY);
+            rightY = cizBolumBasligi(canvas, en ? "PROFESSIONAL SUMMARY" : "PROFESYONEL ÖZET", temaRengi, rightX, rightEnd, rightY);
             rightY = cizParagraf(canvas, cv.ozet, rightX, rightY, rightWidth, 10f, Color.parseColor("#1E293B"), false);
             rightY += 14;
         }
 
         // Eğitim
-        rightY = cizBolumBasligi(canvas, "EĞİTİM BİLGİLERİ", temaRengi, rightX, rightEnd, rightY);
+        rightY = cizBolumBasligi(canvas, en ? "EDUCATION" : "EĞİTİM BİLGİLERİ", temaRengi, rightX, rightEnd, rightY);
         rightY = cizEgitimIcerigi(canvas, cv, rightX, rightY, rightWidth);
         rightY += 14;
 
         // İş ve Staj Deneyimi
         if (!cv.deneyimKurum.trim().isEmpty() || !cv.deneyimAciklama.trim().isEmpty()) {
-            rightY = cizBolumBasligi(canvas, "İŞ VE STAJ DENEYİMİ", temaRengi, rightX, rightEnd, rightY);
+            rightY = cizBolumBasligi(canvas, en ? "WORK & INTERNSHIP EXPERIENCE" : "İŞ VE STAJ DENEYİMİ", temaRengi, rightX, rightEnd, rightY);
             rightY = cizDeneyimIcerigi(canvas, cv, rightX, rightY, rightWidth);
             rightY += 14;
         }
 
         // Projeler ve Sertifikalar
         if (!cv.projeler.trim().isEmpty()) {
-            rightY = cizBolumBasligi(canvas, "PROJELER VE SERTİFİKALAR", temaRengi, rightX, rightEnd, rightY);
+            rightY = cizBolumBasligi(canvas, en ? "PROJECTS & CERTIFICATIONS" : "PROJELER VE SERTİFİKALAR", temaRengi, rightX, rightEnd, rightY);
             rightY = cizParagraf(canvas, cv.projeler, rightX, rightY, rightWidth, 9.8f, Color.parseColor("#1E293B"), false);
             rightY += 14;
         }
 
         // Referanslar
-        rightY = cizBolumBasligi(canvas, "REFERANSLAR", temaRengi, rightX, rightEnd, rightY);
+        rightY = cizBolumBasligi(canvas, en ? "REFERENCES" : "REFERANSLAR", temaRengi, rightX, rightEnd, rightY);
         String refMetni = cv.referanslar.trim().isEmpty()
-                ? "Talep edilmesi halinde referans bilgileri paylaşılacaktır."
+                ? (en ? "References available upon request." : "Talep edilmesi halinde referans bilgileri paylaşılacaktır.")
                 : cv.referanslar;
         cizParagraf(canvas, refMetni, rightX, rightY, rightWidth, 9.8f, Color.parseColor("#1E293B"), false);
 
@@ -358,7 +361,7 @@ public class PdfGenerator {
         }
         if (!cv.gano.isEmpty()) {
             if (egitimAlt.length() > 0) egitimAlt.append("  |  ");
-            egitimAlt.append("GANO: ").append(cv.gano);
+            egitimAlt.append(cv.ingilizceCikti ? "GPA: " : "GANO: ").append(cv.gano);
         }
         if (egitimAlt.length() > 0) {
             y = cizParagraf(canvas, egitimAlt.toString(), x, y, width, 9.8f, Color.parseColor("#475569"), false);
@@ -389,7 +392,10 @@ public class PdfGenerator {
         TextPaint footerPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
         footerPaint.setColor(Color.parseColor("#94A3B8"));
         footerPaint.setTextSize(8f);
-        canvas.drawText("CV Hazırlama Android Uygulaması • Kalite Skoru: %" + cv.hesaplaCvSkoru(), startX, A4_HEIGHT - 20, footerPaint);
+        String metin = cv.ingilizceCikti
+                ? "Generated with CV Builder Android App • Quality Score: %" + cv.hesaplaCvSkoru()
+                : "CV Hazırlama Android Uygulaması • Kalite Skoru: %" + cv.hesaplaCvSkoru();
+        canvas.drawText(metin, startX, A4_HEIGHT - 20, footerPaint);
     }
 
     /**

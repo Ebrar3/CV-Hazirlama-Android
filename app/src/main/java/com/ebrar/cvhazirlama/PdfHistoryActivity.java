@@ -18,18 +18,28 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Date;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 
 /**
- * Uygulama içinde daha önce oluşturulan ve kaydedilen CV PDF dosyalarını
- * listeleyen, açma / paylaşma / silme işlemleri sunan geçmiş ekranı.
+ * Uygulama içinde daha önce oluşturulan ve SQLite veritabanına (cv_hazirlama.db)
+ * kaydedilen CV PDF kayıtlarını ListView ile listeleyen, açma / paylaşma / silme
+ * işlemleri sunan geçmiş ekranı.
  */
 public class PdfHistoryActivity extends AppCompatActivity {
 
+    private static class GecmisOgesi {
+        long dbId; // -1 ise yalnızca diskte bulunan eski dosya
+        File dosya;
+        String gorunenMetin;
+    }
+
     private ListView lvPdfGecmisi;
     private TextView tvBosGecmis;
-    private final List<File> pdfDosyalari = new ArrayList<>();
+    private CvDatabaseHelper dbHelper;
+    private final List<GecmisOgesi> ogeler = new ArrayList<>();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -41,30 +51,73 @@ public class PdfHistoryActivity extends AppCompatActivity {
             getSupportActionBar().setTitle("Kayıtlı CV PDF Geçmişi");
         }
 
+        dbHelper = new CvDatabaseHelper(this);
         lvPdfGecmisi = findViewById(R.id.lvPdfGecmisi);
         tvBosGecmis = findViewById(R.id.tvBosGecmis);
 
         listeyiYenile();
 
         lvPdfGecmisi.setOnItemClickListener((parent, view, position, id) -> {
-            File secilenDosya = pdfDosyalari.get(position);
-            islemMenusuGoster(secilenDosya);
+            GecmisOgesi secilen = ogeler.get(position);
+            islemMenusuGoster(secilen);
         });
     }
 
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        if (dbHelper != null) {
+            dbHelper.close();
+        }
+    }
+
     private void listeyiYenile() {
-        pdfDosyalari.clear();
+        ogeler.clear();
+        SimpleDateFormat sdf = new SimpleDateFormat("dd.MM.yyyy HH:mm", new Locale("tr", "TR"));
+        Set<String> eklenenYollar = new HashSet<>();
+
+        // 1. Öncelikle SQLite veritabanından zengin kayıtları çek
+        List<CvDatabaseHelper.PdfRecord> dbKayitlari = dbHelper.tumKayitlariGetir();
+        for (CvDatabaseHelper.PdfRecord rec : dbKayitlari) {
+            File f = new File(rec.dosyaYolu);
+            if (f.exists()) {
+                long kb = Math.max(1, f.length() / 1024);
+                String tarih = sdf.format(new Date(rec.tarih));
+                GecmisOgesi oge = new GecmisOgesi();
+                oge.dbId = rec.id;
+                oge.dosya = f;
+                oge.gorunenMetin = rec.adSoyad + " (" + rec.sablon + ")\n"
+                        + "CV Skoru: %" + rec.kaliteSkoru + "  •  ATS: %" + rec.atsSkoru + "  •  " + kb + " KB\n"
+                        + tarih + "  •  " + rec.dosyaAdi;
+                ogeler.add(oge);
+                eklenenYollar.add(f.getAbsolutePath());
+            } else {
+                // Diskten silinmiş kaydı veritabanından da temizle
+                dbHelper.kayitSil(rec.id);
+            }
+        }
+
+        // 2. Veritabanı eklenmeden önce kaydedilmiş dahili PDF dosyaları varsa onları da listele
         File pdfDir = new File(getFilesDir(), "pdfs");
         if (pdfDir.exists() && pdfDir.isDirectory()) {
             File[] dosyalar = pdfDir.listFiles((dir, name) -> name.toLowerCase(Locale.ROOT).endsWith(".pdf"));
             if (dosyalar != null) {
-                // En yeniden en eskiye sırala
                 Arrays.sort(dosyalar, (f1, f2) -> Long.compare(f2.lastModified(), f1.lastModified()));
-                pdfDosyalari.addAll(Arrays.asList(dosyalar));
+                for (File f : dosyalar) {
+                    if (!eklenenYollar.contains(f.getAbsolutePath())) {
+                        long kb = Math.max(1, f.length() / 1024);
+                        String tarih = sdf.format(new Date(f.lastModified()));
+                        GecmisOgesi oge = new GecmisOgesi();
+                        oge.dbId = -1;
+                        oge.dosya = f;
+                        oge.gorunenMetin = f.getName() + "\n" + tarih + "  •  " + kb + " KB";
+                        ogeler.add(oge);
+                    }
+                }
             }
         }
 
-        if (pdfDosyalari.isEmpty()) {
+        if (ogeler.isEmpty()) {
             tvBosGecmis.setVisibility(View.VISIBLE);
             lvPdfGecmisi.setVisibility(View.GONE);
             return;
@@ -73,12 +126,9 @@ public class PdfHistoryActivity extends AppCompatActivity {
         tvBosGecmis.setVisibility(View.GONE);
         lvPdfGecmisi.setVisibility(View.VISIBLE);
 
-        SimpleDateFormat sdf = new SimpleDateFormat("dd.MM.yyyy HH:mm", new Locale("tr", "TR"));
         List<String> gorunenListe = new ArrayList<>();
-        for (File f : pdfDosyalari) {
-            long kb = Math.max(1, f.length() / 1024);
-            String tarih = sdf.format(new Date(f.lastModified()));
-            gorunenListe.add(f.getName() + "\n" + tarih + "  •  " + kb + " KB");
+        for (GecmisOgesi o : ogeler) {
+            gorunenListe.add(o.gorunenMetin);
         }
 
         ArrayAdapter<String> adapter = new ArrayAdapter<>(
@@ -89,18 +139,21 @@ public class PdfHistoryActivity extends AppCompatActivity {
         lvPdfGecmisi.setAdapter(adapter);
     }
 
-    private void islemMenusuGoster(File dosya) {
+    private void islemMenusuGoster(GecmisOgesi oge) {
         String[] secenekler = {"PDF Görüntüle", "Paylaş", "Sil"};
         new AlertDialog.Builder(this)
-                .setTitle(dosya.getName())
+                .setTitle(oge.dosya.getName())
                 .setItems(secenekler, (dialog, which) -> {
                     if (which == 0) {
-                        pdfAc(dosya);
+                        pdfAc(oge.dosya);
                     } else if (which == 1) {
-                        pdfPaylas(dosya);
+                        pdfPaylas(oge.dosya);
                     } else if (which == 2) {
-                        if (dosya.delete()) {
-                            Toast.makeText(this, "PDF silindi.", Toast.LENGTH_SHORT).show();
+                        if (oge.dbId != -1) {
+                            dbHelper.kayitSil(oge.dbId);
+                        }
+                        if (oge.dosya.delete() || !oge.dosya.exists()) {
+                            Toast.makeText(this, "PDF kaydı silindi.", Toast.LENGTH_SHORT).show();
                             listeyiYenile();
                         }
                     }

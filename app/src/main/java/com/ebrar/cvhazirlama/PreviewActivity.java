@@ -2,6 +2,7 @@ package com.ebrar.cvhazirlama;
 
 import android.content.ContentValues;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.net.Uri;
@@ -18,6 +19,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
 import androidx.core.content.FileProvider;
 
 import java.io.File;
@@ -27,6 +29,20 @@ import java.io.OutputStream;
 public class PreviewActivity extends AppCompatActivity {
 
     private CvModel cv;
+    private final CvPdfBroadcastReceiver pdfReceiver = new CvPdfBroadcastReceiver();
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        IntentFilter filter = new IntentFilter(CvPdfBroadcastReceiver.ACTION_PDF_OLUSTURULDU);
+        ContextCompat.registerReceiver(this, pdfReceiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED);
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        unregisterReceiver(pdfReceiver);
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -77,7 +93,8 @@ public class PreviewActivity extends AppCompatActivity {
         String[] sablonlar = {"Klasik Mavi", "Modern Turkuaz", "Akademik Bordo"};
         int idx = (cv.sablonIndex >= 0 && cv.sablonIndex < sablonlar.length) ? cv.sablonIndex : 0;
         String duzenKisa = (cv.duzenIndex == 1) ? "2 Sütun" : "Tek Sütun";
-        tvSablonEtiket.setText(sablonlar[idx] + " • " + duzenKisa);
+        String dilKisa = cv.ingilizceCikti ? "EN" : "TR";
+        tvSablonEtiket.setText(sablonlar[idx] + " • " + duzenKisa + " • " + dilKisa);
         tvSablonEtiket.setTextColor(temaRengi);
 
         // ATS Anahtar Kelime Uyumluluk Analizi
@@ -138,6 +155,15 @@ public class PreviewActivity extends AppCompatActivity {
         tvHeaderProjeler.setTextColor(temaRengi);
         tvHeaderYetenekler.setTextColor(temaRengi);
         tvHeaderReferanslar.setTextColor(temaRengi);
+
+        if (cv.ingilizceCikti) {
+            tvHeaderOzet.setText("PROFESSIONAL SUMMARY");
+            tvHeaderEgitim.setText("EDUCATION");
+            tvHeaderDeneyim.setText("WORK & INTERNSHIP EXPERIENCE");
+            tvHeaderProjeler.setText("PROJECTS & CERTIFICATIONS");
+            tvHeaderYetenekler.setText("TECHNICAL SKILLS & LANGUAGES");
+            tvHeaderReferanslar.setText("REFERENCES");
+        }
 
         // İçerik Alanları
         TextView tvCvAdSoyad = findViewById(R.id.tvCvAdSoyad);
@@ -206,9 +232,32 @@ public class PreviewActivity extends AppCompatActivity {
         String dosyaAdi = "CV_" + temizIsim + "_" + System.currentTimeMillis() + ".pdf";
 
         try {
-            // Uygulama içi geçmiş ekranı için dahili kopyayı da kaydet
-            PdfGenerator.kaydetGecmisPdfDosyasi(getFilesDir(), cv, dosyaAdi);
+            // 1. Uygulama içi geçmiş ekranı için dahili kopyayı kaydet
+            File dahiliPdf = PdfGenerator.kaydetGecmisPdfDosyasi(getFilesDir(), cv, dosyaAdi);
 
+            // 2. SQLite Veritabanına (cv_hazirlama.db) meta veriyi kaydet
+            String[] sablonlar = {"Klasik Mavi", "Modern Turkuaz", "Akademik Bordo"};
+            int sIdx = (cv.sablonIndex >= 0 && cv.sablonIndex < sablonlar.length) ? cv.sablonIndex : 0;
+            String sablonBilgi = sablonlar[sIdx]
+                    + (cv.duzenIndex == 1 ? " / 2 Sütun" : " / Tek Sütun")
+                    + (cv.ingilizceCikti ? " (EN)" : " (TR)");
+
+            int kaliteSkoru = cv.hesaplaCvSkoru();
+            int atsSkoru = AtsAnalyzer.analizEt(cv).uyumYuzdesi;
+
+            CvDatabaseHelper dbHelper = new CvDatabaseHelper(this);
+            dbHelper.kayitEkle(
+                    cv.adSoyad,
+                    cv.unvan,
+                    sablonBilgi,
+                    kaliteSkoru,
+                    atsSkoru,
+                    dosyaAdi,
+                    dahiliPdf.getAbsolutePath()
+            );
+            dbHelper.close();
+
+            // 3. Cihazın Downloads (İndirilenler) klasörüne MediaStore ile kaydet
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 ContentValues values = new ContentValues();
                 values.put(MediaStore.MediaColumns.DISPLAY_NAME, dosyaAdi);
@@ -222,7 +271,7 @@ public class PreviewActivity extends AppCompatActivity {
                             PdfGenerator.olusturPdf(cv, os);
                         }
                     }
-                    Toast.makeText(this, "PDF İndirilenler (Downloads) klasörüne kaydedildi:\n" + dosyaAdi, Toast.LENGTH_LONG).show();
+                    Toast.makeText(this, "PDF İndirilenler (Downloads) ve SQLite geçmişine kaydedildi:\n" + dosyaAdi, Toast.LENGTH_LONG).show();
                 }
             } else {
                 File pdfDir = new File(getExternalFilesDir(Environment.DIRECTORY_DOCUMENTS), "CV_PDFs");
@@ -233,6 +282,12 @@ public class PreviewActivity extends AppCompatActivity {
                 }
                 Toast.makeText(this, "PDF kaydedildi:\n" + pdfFile.getAbsolutePath(), Toast.LENGTH_LONG).show();
             }
+
+            // 4. Dinamik BroadcastReceiver'a özel yayın gönder
+            Intent broadcastIntent = new Intent(CvPdfBroadcastReceiver.ACTION_PDF_OLUSTURULDU);
+            broadcastIntent.setPackage(getPackageName());
+            broadcastIntent.putExtra(CvPdfBroadcastReceiver.EXTRA_DOSYA_ADI, dosyaAdi);
+            sendBroadcast(broadcastIntent);
         } catch (Exception e) {
             Toast.makeText(this, "PDF kaydedilirken hata oluştu: " + e.getMessage(), Toast.LENGTH_LONG).show();
         }

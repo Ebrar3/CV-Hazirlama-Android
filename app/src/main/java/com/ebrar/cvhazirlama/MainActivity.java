@@ -6,6 +6,8 @@ import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.net.Uri;
 import android.os.Bundle;
+import android.view.Menu;
+import android.view.MenuItem;
 import android.view.View;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
@@ -17,9 +19,12 @@ import android.widget.RadioButton;
 import android.widget.RadioGroup;
 import android.widget.Spinner;
 import android.widget.Toast;
+import android.widget.ToggleButton;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.annotation.NonNull;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 
 import java.io.File;
@@ -39,6 +44,7 @@ public class MainActivity extends AppCompatActivity {
     private EditText etOkul, etBolum, etMezuniyetYili, etGano;
     private EditText etDeneyimKurum, etDeneyimPozisyon, etDeneyimSure, etDeneyimAciklama, etProjeler, etReferanslar;
     private CheckBox cbJava, cbAndroid, cbPython, cbSqlGit, cbKarekodGoster;
+    private ToggleButton tbCiktiDili;
     private EditText etEkYetenekler, etYabanciDil, etOzelAnahtarKelimeler;
     private RadioGroup rgCalismaTipi;
 
@@ -86,9 +92,16 @@ public class MainActivity extends AppCompatActivity {
         });
 
         btnTemizle.setOnClickListener(v -> {
-            formuTemizle();
-            taslakKaydet(aktifProfilIndex);
-            Toast.makeText(this, "Aktif profil formu temizlendi.", Toast.LENGTH_SHORT).show();
+            new AlertDialog.Builder(this)
+                    .setTitle("Formu Temizle")
+                    .setMessage("Aktif profildeki tüm girilen bilgiler temizlenecek. Emin misiniz?")
+                    .setPositiveButton("Evet, Temizle", (dialog, which) -> {
+                        formuTemizle();
+                        taslakKaydet(aktifProfilIndex);
+                        Toast.makeText(this, "Aktif profil formu temizlendi.", Toast.LENGTH_SHORT).show();
+                    })
+                    .setNegativeButton("İptal", null)
+                    .show();
         });
 
         btnOnizleVeOlustur.setOnClickListener(v -> cvOnizlemeyeGec());
@@ -124,6 +137,14 @@ public class MainActivity extends AppCompatActivity {
         cbPython = findViewById(R.id.cbPython);
         cbSqlGit = findViewById(R.id.cbSqlGit);
         cbKarekodGoster = findViewById(R.id.cbKarekodGoster);
+        tbCiktiDili = findViewById(R.id.tbCiktiDili);
+
+        tbCiktiDili.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            if (!profilDegisimiYukleniyor) {
+                String dilMesaj = isChecked ? "CV başlık dili: English (EN)" : "CV başlık dili: Türkçe (TR)";
+                Toast.makeText(MainActivity.this, dilMesaj, Toast.LENGTH_SHORT).show();
+            }
+        });
 
         etEkYetenekler = findViewById(R.id.etEkYetenekler);
         etYabanciDil = findViewById(R.id.etYabanciDil);
@@ -299,6 +320,7 @@ public class MainActivity extends AppCompatActivity {
 
         cv.fotoYolu = aktifFotoYolu;
         cv.karekodGoster = cbKarekodGoster.isChecked();
+        cv.ingilizceCikti = tbCiktiDili.isChecked();
         cv.sablonIndex = spSablon.getSelectedItemPosition();
         cv.duzenIndex = spDuzen.getSelectedItemPosition();
         cv.hedefPozisyonIndex = spHedefPozisyon.getSelectedItemPosition();
@@ -408,6 +430,7 @@ public class MainActivity extends AppCompatActivity {
         cbPython.setChecked(false);
         cbSqlGit.setChecked(false);
         cbKarekodGoster.setChecked(true);
+        tbCiktiDili.setChecked(false);
         etEkYetenekler.setText("");
         etYabanciDil.setText("");
         etOzelAnahtarKelimeler.setText("");
@@ -444,6 +467,7 @@ public class MainActivity extends AppCompatActivity {
         editor.putBoolean("cbPython", cbPython.isChecked());
         editor.putBoolean("cbSqlGit", cbSqlGit.isChecked());
         editor.putBoolean("cbKarekodGoster", cbKarekodGoster.isChecked());
+        editor.putBoolean("ingilizceCikti", tbCiktiDili.isChecked());
         editor.putString("ekYetenekler", etEkYetenekler.getText().toString());
         editor.putString("yabanciDil", etYabanciDil.getText().toString());
         editor.putString("ozelAnahtarKelimeler", etOzelAnahtarKelimeler.getText().toString());
@@ -495,6 +519,7 @@ public class MainActivity extends AppCompatActivity {
         cbPython.setChecked(prefs.getBoolean("cbPython", false));
         cbSqlGit.setChecked(prefs.getBoolean("cbSqlGit", false));
         cbKarekodGoster.setChecked(prefs.getBoolean("cbKarekodGoster", true));
+        tbCiktiDili.setChecked(prefs.getBoolean("ingilizceCikti", false));
         etEkYetenekler.setText(prefs.getString("ekYetenekler", ""));
         etYabanciDil.setText(prefs.getString("yabanciDil", ""));
         etOzelAnahtarKelimeler.setText(prefs.getString("ozelAnahtarKelimeler", ""));
@@ -505,6 +530,41 @@ public class MainActivity extends AppCompatActivity {
 
         guncelleProfilFotoGorunumu();
         profilDegisimiYukleniyor = false;
+    }
+
+    @Override
+    public boolean onCreateOptionsMenu(Menu menu) {
+        getMenuInflater().inflate(R.menu.menu_main, menu);
+        return true;
+    }
+
+    @Override
+    public boolean onOptionsItemSelected(@NonNull MenuItem item) {
+        int id = item.getItemId();
+        if (id == R.id.menu_ornek_doldur) {
+            ornekVeriDoldur(aktifProfilIndex);
+            taslakKaydet(aktifProfilIndex);
+            Toast.makeText(this, "Örnek CV verileri dolduruldu!", Toast.LENGTH_SHORT).show();
+            return true;
+        } else if (id == R.id.menu_pdf_gecmisi) {
+            startActivity(new Intent(MainActivity.this, PdfHistoryActivity.class));
+            return true;
+        } else if (id == R.id.menu_hakkinda) {
+            CvDatabaseHelper db = new CvDatabaseHelper(this);
+            int kayitSayisi = db.toplamKayitSayisi();
+            db.close();
+            new AlertDialog.Builder(this)
+                    .setTitle("CV Hazırlama Uygulaması")
+                    .setMessage("Ankara Üniversitesi Mühendislik Fakültesi\n"
+                            + "Bilgisayar Mühendisliği Bölümü\n"
+                            + "BLM4551 Mobil Cihazlar için Android İşletim Sistemi\n\n"
+                            + "SQLite Veritabanındaki Kayıtlı PDF Sayısı: " + kayitSayisi + "\n"
+                            + "Aktif Aktivite Sayısı: 3 (Main, Preview, PdfHistory)")
+                    .setPositiveButton("Tamam", null)
+                    .show();
+            return true;
+        }
+        return super.onOptionsItemSelected(item);
     }
 
     @Override
