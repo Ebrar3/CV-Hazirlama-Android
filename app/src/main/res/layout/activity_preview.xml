@@ -164,13 +164,6 @@
                             android:textColor="#CBD5E1"
                             android:textSize="11sp" />
                     </LinearLayout>
-
-                    <ImageView
-                        android:id="@+id/ivCvKarekod"
-                        android:layout_width="56dp"
-                        android:layout_height="56dp"
-                        android:layout_marginStart="8dp"
-                        android:contentDescription="Dijital Doğrulama Karekodu" />
                 </LinearLayout>
 
                 <LinearLayout

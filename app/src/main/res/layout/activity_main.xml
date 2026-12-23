@@ -28,23 +28,15 @@
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="İnteraktif CV &amp; Özgeçmiş Hazırlayıcı"
+                    android:text="CV Bilgileri"
                     android:textColor="#FFFFFF"
                     android:textSize="18sp"
                     android:textStyle="bold" />
 
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:text="Farklı pozisyonlar için 3 ayrı CV profili yönetin, fotoğraf ve dijital karekod ekleyin."
-                    android:textColor="#DBEAFE"
-                    android:textSize="13sp" />
-
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
+                    android:layout_marginTop="10dp"
                     android:background="#FFFFFF"
                     android:gravity="center_vertical"
                     android:orientation="horizontal"
@@ -594,16 +586,8 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
-                    android:hint="Özel ATS Anahtar Kelimeleri (İsteğe bağlı, virgülle ayırın)"
+                    android:hint="Özel Anahtar Kelimeler (İsteğe bağlı, virgülle ayırın)"
                     android:inputType="text" />
-
-                <CheckBox
-                    android:id="@+id/cbKarekodGoster"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:checked="true"
-                    android:text="PDF'e Dijital Doğrulama Karekodu (QR Badge) Ekle" />
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -616,7 +600,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="CV Çıktı Başlık Dili (ToggleButton):"
+                        android:text="CV Başlık Dili:"
                         android:textColor="@color/text_secondary"
                         android:textSize="13sp" />
 

@@ -32,7 +32,6 @@ public class CvModel implements Serializable {
     public String calismaTipi = "";
 
     public String fotoYolu = "";
-    public boolean karekodGoster = true;
     public boolean ingilizceCikti = false;
     public int sablonIndex = 0;
     public int duzenIndex = 0;
@@ -90,14 +89,6 @@ public class CvModel implements Serializable {
             return "Mükemmel! CV'niz tüm kritik bölümleri içeriyor ve PDF çıktısına hazır.";
         }
         return "Öneri: CV gücünü artırmak için " + eksikler.get(0) + "siniz.";
-    }
-
-    public String getirKarekodVerisi() {
-        StringBuilder sb = new StringBuilder();
-        if (!bosMu(adSoyad)) sb.append(adSoyad).append("|");
-        if (!bosMu(email)) sb.append(email).append("|");
-        if (!bosMu(linkler)) sb.append(linkler);
-        return sb.length() > 0 ? sb.toString() : "CV-Hazirlama-Android";
     }
 
     private boolean bosMu(String metin) {

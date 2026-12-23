@@ -43,10 +43,10 @@ Hocanın 3. hafta slaytlarında (`3 Aktiviteler_kullanıcı_arayüz_bileşenleri
 | **`EditText`** | Düzenleme (Giriş) Kutusu | Ad Soyad, E-posta, Telefon, Okul, GANO, Deneyim, Projeler, Referanslar, Özel ATS kelimeleri |
 | **`Button`** | Düğme | "Örnek Veri Doldur", "Formu Temizle", "Galeriden Seç", "CV Önizle ve PDF Oluştur", "PDF Kaydet", "PDF Paylaş", "Kayıtlı PDF Geçmişi" |
 | **`Spinner`** | Açılır Liste | 4 yerde: 1) Aktif CV Profili seçimi, 2) Eğitim Derecesi seçimi, 3) Renk Şablonu seçimi, 4) Sayfa Düzeni ve Hedef Pozisyon seçimi |
-| **`CheckBox`** | Onay Kutusu | Hızlı teknik yetenek seçimi (`Java/Kotlin`, `Android SDK`, `Python & AI`, `Git & SQL`) ve "Dijital Karekod Ekle" kutucuğu |
+| **`CheckBox`** | Onay Kutusu | Teknik yetenek seçimi (`Java/Kotlin`, `Android SDK`, `Python & AI`, `Git & SQL`) |
 | **`RadioGroup` & `RadioButton`** | Seçenek Düğmesi | Çalışma Tercihi seçimi (*Tam Zamanlı*, *Stajyer*, *Hibrit/Uzaktan*) — aynı anda sadece biri seçilebilir |
 | **`ToggleButton`** | Çift Durumlu Düğme | CV Çıktı Başlık Dili seçimi (`Türkçe (TR)` / `English (EN)`) |
-| **`ImageView`** | Görsel Bileşeni | Profil fotoğrafı (veya otomatik baş harf avatarı) ve 21×21 Dijital Karekod görselini göstermek için |
+| **`ImageView`** | Görsel Bileşeni | Profil fotoğrafı (veya baş harf avatarı) göstermek için |
 | **`ProgressBar`** | İlerleme Çubuğu | `PreviewActivity`'de CV Tamamlanma ve Kalite Skorunu (%0–%100) görsel çubuk olarak göstermek için |
 | **`ListView`** | Liste Görünümü | `PdfHistoryActivity`'de SQLite'tan çekilen kayıtlı CV PDF geçmişini listelemek için |
 | **`OptionsMenu`** | Seçenekler Menüsü | `MainActivity` sağ üst üç nokta menüsü (`res/menu/menu_main.xml`): *Örnek Veri Doldur, Kayıtlı PDF Geçmişi, Uygulama Hakkında* |
@@ -96,10 +96,9 @@ Uygulamamızda ihtiyaca göre **3 farklı Android veri saklama yöntemi** kullan
 
 ## 8. "Kendi Katkın / Geliştirdiğin Algoritma Nedir?"
 
-Ödev kağıdındaki **"a) Öğrenci kendi katkısıyla yeni uygulama için algoritma geliştirecek"** maddesi için 3 özgün algoritma geliştirdik:
+Ödev kağıdındaki **"a) Öğrenci kendi katkısıyla yeni uygulama için algoritma geliştirecek"** maddesi için 2 özgün algoritma geliştirdik:
 1. **CV Kalite Skoru Algoritması (`CvModel.java`):** Her CV alanına ağırlık puanı verir (özet 40 karakterden uzunsa tam puan, e-posta `@` içeriyorsa geçerli sayılır vb.), 0–100 arası puan hesaplar ve eksik alanlara göre dinamik öneri üretir.
 2. **ATS Anahtar Kelime Uyumluluk Algoritması (`AtsAnalyzer.java`):** Türkçe karakter normalizasyonu (`ı->i, ş->s, ğ->g...`) yaparak tüm CV metnini hedef pozisyonun ve kullanıcının girdiği özel anahtar kelimelerle eşleştirir; uyum yüzdesini ve eksik kelimeleri bulur.
-3. **SHA-256 Dijital Karekod & Dairesel Avatar Algoritması (`CvBadgeGenerator.java`):** Kullanıcının ad-soyad, e-posta ve link bilgisini SHA-256 hash fonksiyonundan geçirip 3 köşe odaklama desenli 21×21 matris karekod çizer; fotoğraf seçilmediyse baş harflerden monogram avatar üretir.
 
 ---
 
@@ -108,7 +107,7 @@ Uygulamamızda ihtiyaca göre **3 farklı Android veri saklama yöntemi** kullan
 1. Uygulamayı aç → Üstten **Aktif Profil** değiştirip (örn. Mobil veya Yapay Zeka) **"Örnek Veri Doldur"** butonuna bas.
 2. İstersen **"Galeriden Seç"** ile fotoğraf ekle.
 3. Aşağı inip **Renk Şablonu** (*Modern Turkuaz*), **Sayfa Düzeni** (*Modern İki Sütun*), **Çıktı Dili (`ToggleButton`)** (*Türkçe/English*) seçeneklerini göster.
-4. **"CV Önizle ve PDF Oluştur"** butonuna bas → Üstteki **CV Kalite Skoru** (`ProgressBar`), **ATS Uyum Yüzdesi**, sağ üstteki **Dijital Karekod** ve canlı A4 önizlemeyi göster.
+4. **"CV Önizle ve PDF Oluştur"** butonuna bas → Üstteki **CV Kalite Skoru** (`ProgressBar`), **ATS Uyum Yüzdesi** ve canlı A4 önizlemeyi göster.
 5. **"PDF Kaydet"** butonuna bas → Hem `Downloads` hem SQLite kaydı + `BroadcastReceiver` Toast bildirimini göster.
 6. **"PDF Paylaş"** ile veya ana ekrandaki **"Kayıtlı CV PDF Geçmişi"** (`ListView` + `SQLite`) ekranından kaydedilen A4 PDF'i açıp hocaya göster!
 7. Sağ üstteki **3 nokta (`OptionsMenu`) -> Uygulama Hakkında (`AlertDialog`)** penceresini açarak SQLite kayıt sayısını ve 3 aktivite özetini göster.

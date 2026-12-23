@@ -10,7 +10,6 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
 import android.provider.MediaStore;
-import android.view.View;
 import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -129,15 +128,6 @@ public class PreviewActivity extends AppCompatActivity {
             avatarBmp = CvBadgeGenerator.olusturBasHarfAvatari(cv.adSoyad, 160, temaRengi);
         }
         ivCvAvatar.setImageBitmap(avatarBmp);
-
-        ImageView ivCvKarekod = findViewById(R.id.ivCvKarekod);
-        if (cv.karekodGoster) {
-            ivCvKarekod.setVisibility(View.VISIBLE);
-            Bitmap qrBmp = CvBadgeGenerator.olusturDijitalKarekod(cv.getirKarekodVerisi(), 160, temaRengi);
-            ivCvKarekod.setImageBitmap(qrBmp);
-        } else {
-            ivCvKarekod.setVisibility(View.GONE);
-        }
 
         TextView tvHeaderOzet = findViewById(R.id.tvHeaderOzet);
         TextView tvHeaderEgitim = findViewById(R.id.tvHeaderEgitim);

@@ -44,7 +44,7 @@ public class MainActivity extends AppCompatActivity {
     private Spinner spEgitimSeviyesi, spSablon, spDuzen, spHedefPozisyon;
     private EditText etOkul, etBolum, etMezuniyetYili, etGano;
     private EditText etDeneyimKurum, etDeneyimPozisyon, etDeneyimSure, etDeneyimAciklama, etProjeler, etReferanslar;
-    private CheckBox cbJava, cbAndroid, cbPython, cbSqlGit, cbKarekodGoster;
+    private CheckBox cbJava, cbAndroid, cbPython, cbSqlGit;
     private ToggleButton tbCiktiDili;
     private EditText etEkYetenekler, etYabanciDil, etOzelAnahtarKelimeler;
     private RadioGroup rgCalismaTipi;
@@ -137,7 +137,6 @@ public class MainActivity extends AppCompatActivity {
         cbAndroid = findViewById(R.id.cbAndroid);
         cbPython = findViewById(R.id.cbPython);
         cbSqlGit = findViewById(R.id.cbSqlGit);
-        cbKarekodGoster = findViewById(R.id.cbKarekodGoster);
         tbCiktiDili = findViewById(R.id.tbCiktiDili);
 
         tbCiktiDili.setOnCheckedChangeListener((buttonView, isChecked) -> {
@@ -320,7 +319,6 @@ public class MainActivity extends AppCompatActivity {
         }
 
         cv.fotoYolu = aktifFotoYolu;
-        cv.karekodGoster = cbKarekodGoster.isChecked();
         cv.ingilizceCikti = tbCiktiDili.isChecked();
         cv.sablonIndex = spSablon.getSelectedItemPosition();
         cv.duzenIndex = spDuzen.getSelectedItemPosition();
@@ -341,64 +339,63 @@ public class MainActivity extends AppCompatActivity {
         etBolum.setText("Bilgisayar Mühendisliği");
         etMezuniyetYili.setText("2023 - 2027");
         etGano.setText("3.45 / 4.00");
-        etYabanciDil.setText("İngilizce (B2 - İleri Orta)");
-        etReferanslar.setText("• Dr. Öğr. Üyesi Refik SAMET - Ankara Üniversitesi Bilgisayar Mühendisliği Bölümü\n• Talep edilmesi halinde ek kurumsal referanslar paylaşılacaktır.");
-        cbKarekodGoster.setChecked(true);
+        etYabanciDil.setText("İngilizce (B2)");
+        etReferanslar.setText("Talep edilmesi halinde referans bilgileri paylaşılacaktır.");
 
         if (profilIndex == 1) {
-            etUnvan.setText("Yapay Zeka & Makine Öğrenmesi Mühendis Adayı");
-            etOzet.setText("Veri bilimi, derin öğrenme ve doğal dil işleme modellerinin geliştirilmesi üzerine odaklanan, Python ekosisteminde uçtan uca yapay zeka çözümleri üreten Bilgisayar Mühendisliği öğrencisi.");
-            etDeneyimKurum.setText("Yapay Zeka Araştırma Laboratuvarı");
-            etDeneyimPozisyon.setText("Ar-Ge Stajyeri");
+            etUnvan.setText("Bilgisayar Mühendisliği Öğrencisi");
+            etOzet.setText("Ankara Üniversitesi Bilgisayar Mühendisliği bölümünde öğrenim görüyorum. Python ve veri analizi üzerine projeler geliştiriyorum.");
+            etDeneyimKurum.setText("Yazılım Araştırma Laboratuvarı");
+            etDeneyimPozisyon.setText("Stajyer");
             etDeneyimSure.setText("Temmuz 2026 - Eylül 2026");
-            etDeneyimAciklama.setText("• Türkçe metin sınıflandırma ve veri ön işleme boru hatları (pipeline) geliştirildi.\n• Model doğruluk metrikleri %14 iyileştirilerek REST servis olarak sunuldu.");
-            etProjeler.setText("• Akıllı Kampüs Veri Analizi ve Tahminleme Sistemi (Python, Pandas, Scikit-Learn)\n• İnteraktif CV & Özgeçmiş Kalite Skoru Algoritması");
+            etDeneyimAciklama.setText("• Python ile veri temizleme ve sınıflandırma modelleri üzerine çalışıldı.");
+            etProjeler.setText("• Veri Analizi ve Tahminleme Projesi (Python, Pandas)\n• CV Hazırlama Android Uygulaması (Java, XML)");
             cbJava.setChecked(false);
             cbAndroid.setChecked(false);
             cbPython.setChecked(true);
             cbSqlGit.setChecked(true);
-            etEkYetenekler.setText("PyTorch, TensorFlow, Veri Analizi, FastAPI, Docker");
+            etEkYetenekler.setText("Pandas, Scikit-Learn, Veri Yapıları");
             rgCalismaTipi.check(R.id.rbHibrit);
             spSablon.setSelection(1);
             spDuzen.setSelection(1);
             spHedefPozisyon.setSelection(1);
-            etOzelAnahtarKelimeler.setText("FastAPI, Docker");
+            etOzelAnahtarKelimeler.setText("Python, Pandas");
         } else if (profilIndex == 2) {
-            etUnvan.setText("Bilgisayar Mühendisliği Lisans Öğrencisi");
-            etOzet.setText("Ankara Üniversitesi Bilgisayar Mühendisliği bölümünde algoritma tasarımı, mobil sistemler ve yazılım mühendisliği temellerini güçlü akademik başarı ile sürdüren mühendis adayı.");
-            etDeneyimKurum.setText("Ankara Üniversitesi Bilgisayar Topluluğu");
-            etDeneyimPozisyon.setText("Proje Ekip Üyesi");
+            etUnvan.setText("Bilgisayar Mühendisliği Öğrencisi");
+            etOzet.setText("Ankara Üniversitesi Bilgisayar Mühendisliği lisans öğrencisiyim. Yazılım geliştirme ve mobil uygulamalar alanında kendimi geliştiriyorum.");
+            etDeneyimKurum.setText("Üniversite Bilgisayar Topluluğu");
+            etDeneyimPozisyon.setText("Proje Üyesi");
             etDeneyimSure.setText("2025 - 2026");
-            etDeneyimAciklama.setText("• Öğrenci projeleri kapsamında mobil ve web tabanlı kampüs otomasyon araçları geliştirildi.\n• Teknik eğitim ve algoritma çalışma grupları koordine edildi.");
-            etProjeler.setText("• BLM4551 İnteraktif CV Hazırlama Android Uygulaması (Java, Android SDK)\n• Kampüs Yemekhane Bildirim Botu (Python)");
+            etDeneyimAciklama.setText("• Öğrenci projelerinde mobil uygulama arayüzleri geliştirildi.");
+            etProjeler.setText("• CV Hazırlama Android Uygulaması (Java, Android SDK)\n• Yemekhane Takip Uygulaması");
             cbJava.setChecked(true);
             cbAndroid.setChecked(true);
             cbPython.setChecked(true);
             cbSqlGit.setChecked(true);
-            etEkYetenekler.setText("Nesne Yönelimli Programlama, Veri Yapıları, Algoritmalar, LaTeX");
+            etEkYetenekler.setText("Nesne Yönelimli Programlama, Veri Yapıları, Algoritmalar");
             rgCalismaTipi.check(R.id.rbStajyer);
             spSablon.setSelection(2);
             spDuzen.setSelection(0);
             spHedefPozisyon.setSelection(3);
-            etOzelAnahtarKelimeler.setText("LaTeX, Algoritma");
+            etOzelAnahtarKelimeler.setText("Algoritma, Java");
         } else {
-            etUnvan.setText("Bilgisayar Mühendisi Adayı & Mobil Geliştirici");
-            etOzet.setText("Ankara Üniversitesi Bilgisayar Mühendisliği bölümünde öğrenim gören, Android mobil uygulama geliştirme, nesne yönelimli programlama ve yazılım mühendisliği alanlarında projeler geliştiren tutkulu mühendis adayı.");
-            etDeneyimKurum.setText("Teknokent Yazılım A.Ş.");
-            etDeneyimPozisyon.setText("Mobil Yazılım Stajyeri");
+            etUnvan.setText("Bilgisayar Mühendisliği Öğrencisi");
+            etOzet.setText("Ankara Üniversitesi Bilgisayar Mühendisliği bölümünde okuyorum. Java ve Android uygulama geliştirme üzerine projeler yapıyorum.");
+            etDeneyimKurum.setText("Teknokent Yazılım");
+            etDeneyimPozisyon.setText("Yazılım Stajyeri");
             etDeneyimSure.setText("Temmuz 2026 - Eylül 2026");
-            etDeneyimAciklama.setText("• Android SDK ve Java kullanılarak kurumsal mobil uygulama ekranları geliştirildi.\n• Vektörel PDF raporlama, yerel veri yönetimi ve Git versiyon kontrol süreçlerinde aktif rol alındı.");
-            etProjeler.setText("• İnteraktif CV & Özgeçmiş Hazırlama Android Uygulaması (Java, PdfDocument, Canvas)\n• Kampüs Yemekhane & Bildirim Otomasyon Sistemi (Mobil & Python)");
+            etDeneyimAciklama.setText("• Android SDK ve Java kullanılarak mobil uygulama ekranları geliştirildi.\n• SQLite veritabanı ve PDF oluşturma kısımlarında görev alındı.");
+            etProjeler.setText("• CV Hazırlama Android Uygulaması (Java, XML, SQLite)\n• Kampüs Yemek Listesi Uygulaması");
             cbJava.setChecked(true);
             cbAndroid.setChecked(true);
             cbPython.setChecked(true);
             cbSqlGit.setChecked(true);
-            etEkYetenekler.setText("REST API, Material Design, Veri Yapıları ve Algoritmalar");
+            etEkYetenekler.setText("XML, SQLite, Material Design");
             rgCalismaTipi.check(R.id.rbTamZamanli);
             spSablon.setSelection(0);
-            spDuzen.setSelection(1);
+            spDuzen.setSelection(0);
             spHedefPozisyon.setSelection(0);
-            etOzelAnahtarKelimeler.setText("PdfDocument, Canvas");
+            etOzelAnahtarKelimeler.setText("XML, SQLite");
         }
         guncelleProfilFotoGorunumu();
     }
@@ -427,7 +424,6 @@ public class MainActivity extends AppCompatActivity {
         cbAndroid.setChecked(false);
         cbPython.setChecked(false);
         cbSqlGit.setChecked(false);
-        cbKarekodGoster.setChecked(true);
         tbCiktiDili.setChecked(false);
         etEkYetenekler.setText("");
         etYabanciDil.setText("");
@@ -464,7 +460,6 @@ public class MainActivity extends AppCompatActivity {
         editor.putBoolean("cbAndroid", cbAndroid.isChecked());
         editor.putBoolean("cbPython", cbPython.isChecked());
         editor.putBoolean("cbSqlGit", cbSqlGit.isChecked());
-        editor.putBoolean("cbKarekodGoster", cbKarekodGoster.isChecked());
         editor.putBoolean("ingilizceCikti", tbCiktiDili.isChecked());
         editor.putString("ekYetenekler", etEkYetenekler.getText().toString());
         editor.putString("yabanciDil", etYabanciDil.getText().toString());
@@ -515,7 +510,6 @@ public class MainActivity extends AppCompatActivity {
         cbAndroid.setChecked(prefs.getBoolean("cbAndroid", false));
         cbPython.setChecked(prefs.getBoolean("cbPython", false));
         cbSqlGit.setChecked(prefs.getBoolean("cbSqlGit", false));
-        cbKarekodGoster.setChecked(prefs.getBoolean("cbKarekodGoster", true));
         tbCiktiDili.setChecked(prefs.getBoolean("ingilizceCikti", false));
         etEkYetenekler.setText(prefs.getString("ekYetenekler", ""));
         etYabanciDil.setText(prefs.getString("yabanciDil", ""));

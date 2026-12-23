@@ -68,18 +68,6 @@ public class PdfGenerator {
         RectF avatarHedef = new RectF(MARGIN, 24, MARGIN + 78, 102);
         canvas.drawBitmap(avatarBmp, null, avatarHedef, imgPaint);
 
-        if (cv.karekodGoster) {
-            Bitmap qrBmp = CvBadgeGenerator.olusturDijitalKarekod(cv.getirKarekodVerisi(), 200, temaRengi);
-            RectF qrHedef = new RectF(A4_WIDTH - MARGIN - 74, 22, A4_WIDTH - MARGIN, 96);
-            canvas.drawBitmap(qrBmp, null, qrHedef, imgPaint);
-
-            TextPaint qrLabelPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
-            qrLabelPaint.setColor(Color.parseColor("#DBEAFE"));
-            qrLabelPaint.setTextSize(7.5f);
-            qrLabelPaint.setTextAlign(Paint.Align.CENTER);
-            canvas.drawText(cv.ingilizceCikti ? "DIGITAL VERIFY" : "DİJİTAL KAREKOD", A4_WIDTH - MARGIN - 37, 109, qrLabelPaint);
-        }
-
         int textStartX = MARGIN + 92;
 
         TextPaint namePaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
@@ -163,8 +151,6 @@ public class PdfGenerator {
                 ? (en ? "References available upon request." : "Talep edilmesi halinde referans bilgileri paylaşılacaktır.")
                 : cv.referanslar;
         cizParagraf(canvas, refMetni, MARGIN, currentY, contentWidth, 10f, Color.parseColor("#1E293B"), false);
-
-        cizAltBilgi(canvas, cv, MARGIN);
     }
 
     // Modern iki sütunlu (sidebar) düzen
@@ -238,20 +224,6 @@ public class PdfGenerator {
             cizParagraf(canvas, cv.calismaTipi, sideMargin, sideY, sideContentWidth, 9.5f, Color.parseColor("#E2E8F0"), false);
         }
 
-        if (cv.karekodGoster) {
-            Bitmap qrBmp = CvBadgeGenerator.olusturDijitalKarekod(cv.getirKarekodVerisi(), 200, temaRengi);
-            float qrSize = 76f;
-            float qrLeft = (sidebarWidth - qrSize) / 2f;
-            float qrTop = A4_HEIGHT - 118f;
-            canvas.drawBitmap(qrBmp, null, new RectF(qrLeft, qrTop, qrLeft + qrSize, qrTop + qrSize), imgPaint);
-
-            TextPaint qrLabel = new TextPaint(Paint.ANTI_ALIAS_FLAG);
-            qrLabel.setColor(Color.parseColor("#CBD5E1"));
-            qrLabel.setTextSize(8f);
-            qrLabel.setTextAlign(Paint.Align.CENTER);
-            canvas.drawText(en ? "DIGITAL VERIFY" : "DİJİTAL DOĞRULAMA", sidebarWidth / 2f, qrTop + qrSize + 14, qrLabel);
-        }
-
         // Sağ ana sütun
         int rightX = sidebarWidth + 24;
         int rightEnd = A4_WIDTH - 28;
@@ -297,8 +269,6 @@ public class PdfGenerator {
                 ? (en ? "References available upon request." : "Talep edilmesi halinde referans bilgileri paylaşılacaktır.")
                 : cv.referanslar;
         cizParagraf(canvas, refMetni, rightX, rightY, rightWidth, 9.8f, Color.parseColor("#1E293B"), false);
-
-        cizAltBilgi(canvas, cv, rightX);
     }
 
     private static Bitmap getirAvatarBitmap(CvModel cv, int temaRengi) {
@@ -351,16 +321,6 @@ public class PdfGenerator {
             y = cizParagraf(canvas, cv.deneyimAciklama, x, y + 2, width, 9.8f, Color.parseColor("#334155"), false);
         }
         return y;
-    }
-
-    private static void cizAltBilgi(Canvas canvas, CvModel cv, int startX) {
-        TextPaint footerPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
-        footerPaint.setColor(Color.parseColor("#94A3B8"));
-        footerPaint.setTextSize(8f);
-        String metin = cv.ingilizceCikti
-                ? "Generated with CV Builder Android App • Quality Score: %" + cv.hesaplaCvSkoru()
-                : "CV Hazırlama Android Uygulaması • Kalite Skoru: %" + cv.hesaplaCvSkoru();
-        canvas.drawText(metin, startX, A4_HEIGHT - 20, footerPaint);
     }
 
     public static File olusturGeciciPdfDosyasi(File cacheDir, CvModel cv) throws IOException {
