@@ -17,7 +17,6 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
 
-// A4 PDF çizim motoru (Tek sütun ve İki sütun)
 public class PdfGenerator {
 
     public static final int A4_WIDTH = 595;
@@ -50,7 +49,6 @@ public class PdfGenerator {
         document.close();
     }
 
-    // Klasik tek sütunlu düzen
     private static void cizKlasikTekSutunDuzen(Canvas canvas, CvModel cv) {
         int temaRengi = getirTemaRengi(cv.sablonIndex);
 
@@ -153,7 +151,6 @@ public class PdfGenerator {
         cizParagraf(canvas, refMetni, MARGIN, currentY, contentWidth, 10f, Color.parseColor("#1E293B"), false);
     }
 
-    // Modern iki sütunlu (sidebar) düzen
     private static void cizModernIkiSutunDuzen(Canvas canvas, CvModel cv) {
         int temaRengi = getirTemaRengi(cv.sablonIndex);
         int sidebarWidth = 195;
@@ -179,7 +176,6 @@ public class PdfGenerator {
 
         boolean en = cv.ingilizceCikti;
 
-        // Sol sütun içeriği
         sideY = cizSidebarBaslik(canvas, en ? "CONTACT" : "İLETİŞİM", sideMargin, sidebarWidth - sideMargin, sideY);
         if (!cv.email.isEmpty()) {
             sideY = cizParagraf(canvas, (en ? "Email:\n" : "E-posta:\n") + cv.email, sideMargin, sideY, sideContentWidth, 9.2f, Color.parseColor("#E2E8F0"), false);
@@ -224,7 +220,6 @@ public class PdfGenerator {
             cizParagraf(canvas, cv.calismaTipi, sideMargin, sideY, sideContentWidth, 9.5f, Color.parseColor("#E2E8F0"), false);
         }
 
-        // Sağ ana sütun
         int rightX = sidebarWidth + 24;
         int rightEnd = A4_WIDTH - 28;
         int rightWidth = rightEnd - rightX;

@@ -25,7 +25,6 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.OutputStream;
 
-// CV önizleme ve PDF oluşturma ekranı
 public class PreviewActivity extends AppCompatActivity {
 
     private CvModel cv;
@@ -96,7 +95,6 @@ public class PreviewActivity extends AppCompatActivity {
         tvSablonEtiket.setText(sablonlar[idx] + " • " + duzenKisa + " • " + dilKisa);
         tvSablonEtiket.setTextColor(temaRengi);
 
-        // ATS analizi
         TextView tvAtsBaslik = findViewById(R.id.tvAtsBaslik);
         TextView tvAtsDetay = findViewById(R.id.tvAtsDetay);
         AtsAnalyzer.AtsResult ats = AtsAnalyzer.analizEt(cv);
@@ -218,7 +216,6 @@ public class PreviewActivity extends AppCompatActivity {
         String dosyaAdi = "CV_" + temizIsim + "_" + System.currentTimeMillis() + ".pdf";
 
         try {
-            // Dahili arşiv ve SQLite kaydı
             File dahiliPdf = PdfGenerator.kaydetGecmisPdfDosyasi(getFilesDir(), cv, dosyaAdi);
 
             String[] sablonlar = {"Klasik Mavi", "Modern Turkuaz", "Akademik Bordo"};
@@ -242,7 +239,6 @@ public class PreviewActivity extends AppCompatActivity {
             );
             dbHelper.close();
 
-            // Downloads klasörüne kaydet
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 ContentValues values = new ContentValues();
                 values.put(MediaStore.MediaColumns.DISPLAY_NAME, dosyaAdi);
@@ -268,7 +264,6 @@ public class PreviewActivity extends AppCompatActivity {
                 Toast.makeText(this, "PDF kaydedildi:\n" + pdfFile.getAbsolutePath(), Toast.LENGTH_LONG).show();
             }
 
-            // BroadcastReceiver bildirimi
             Intent broadcastIntent = new Intent(CvPdfBroadcastReceiver.ACTION_PDF_OLUSTURULDU);
             broadcastIntent.setPackage(getPackageName());
             broadcastIntent.putExtra(CvPdfBroadcastReceiver.EXTRA_DOSYA_ADI, dosyaAdi);

@@ -23,7 +23,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 
-// Kayıtlı CV PDF geçmişi ekranı (SQLite + ListView)
 public class PdfHistoryActivity extends AppCompatActivity {
 
     private static class GecmisOgesi {
@@ -72,7 +71,6 @@ public class PdfHistoryActivity extends AppCompatActivity {
         SimpleDateFormat sdf = new SimpleDateFormat("dd.MM.yyyy HH:mm", new Locale("tr", "TR"));
         Set<String> eklenenYollar = new HashSet<>();
 
-        // SQLite kayıtlarını oku
         List<CvDatabaseHelper.PdfRecord> dbKayitlari = dbHelper.tumKayitlariGetir();
         for (CvDatabaseHelper.PdfRecord rec : dbKayitlari) {
             File f = new File(rec.dosyaYolu);

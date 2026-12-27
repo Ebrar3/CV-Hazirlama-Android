@@ -9,7 +9,6 @@ import android.graphics.Rect;
 import android.graphics.RectF;
 import android.graphics.Typeface;
 
-// Profil fotoğrafı kırpma ve baş harf avatarı yardımcısı
 public class CvBadgeGenerator {
 
     public static Bitmap olusturDaireselFotograf(Bitmap kaynak, int hedefBoyutPx) {

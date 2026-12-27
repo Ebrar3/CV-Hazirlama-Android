@@ -2,7 +2,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- Android 9 ve altı için depolama izni -->
     <uses-permission
         android:name="android.permission.WRITE_EXTERNAL_STORAGE"
         android:maxSdkVersion="28" />
@@ -16,21 +15,18 @@
         android:theme="@style/Theme.CVHazirlama"
         tools:targetApi="36">
 
-        <!-- PDF geçmiş ekranı -->
         <activity
             android:name=".PdfHistoryActivity"
             android:exported="false"
             android:label="Kayıtlı CV PDF Geçmişi"
             android:parentActivityName=".MainActivity" />
 
-        <!-- CV önizleme ekranı -->
         <activity
             android:name=".PreviewActivity"
             android:exported="false"
             android:label="CV Önizleme ve PDF"
             android:parentActivityName=".MainActivity" />
 
-        <!-- Ana başlangıç ekranı -->
         <activity
             android:name=".MainActivity"
             android:exported="true"
@@ -41,7 +37,6 @@
             </intent-filter>
         </activity>
 
-        <!-- PDF paylaşımı için FileProvider -->
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"

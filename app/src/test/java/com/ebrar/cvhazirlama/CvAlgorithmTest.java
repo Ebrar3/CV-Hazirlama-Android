@@ -41,7 +41,7 @@ public class CvAlgorithmTest {
     @Test
     public void atsAnaliziTurkceNormalizasyonVeOzelKelimeTesti() {
         CvModel cv = new CvModel();
-        cv.hedefPozisyonIndex = 0; // Android / Mobil Geliştirici
+        cv.hedefPozisyonIndex = 0;
         cv.unvan = "Mobil Geliştirici";
         cv.yetenekler = "Java, Android SDK, XML, Git, SQL";
         cv.projeler = "REST API ve Material Design tabanlı PdfDocument uygulaması";

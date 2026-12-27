@@ -33,7 +33,6 @@ import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
 
-// Ana CV form ekranı
 public class MainActivity extends AppCompatActivity {
 
     private static final String PREFS_BASE_NAME = "CvTaslakPrefs_Profil_";

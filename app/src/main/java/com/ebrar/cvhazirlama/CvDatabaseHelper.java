@@ -9,7 +9,6 @@ import android.database.sqlite.SQLiteOpenHelper;
 import java.util.ArrayList;
 import java.util.List;
 
-// SQLite veritabanı yardımcı sınıfı
 public class CvDatabaseHelper extends SQLiteOpenHelper {
 
     private static final String DATABASE_NAME = "cv_hazirlama.db";

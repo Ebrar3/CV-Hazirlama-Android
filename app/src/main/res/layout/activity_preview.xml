@@ -6,7 +6,6 @@
     android:background="@color/bg_light"
     android:orientation="vertical">
 
-    <!-- Skor ve ATS Kartı -->
     <com.google.android.material.card.MaterialCardView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -94,7 +93,6 @@
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
 
-    <!-- CV Önizleme -->
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="0dp"
@@ -332,7 +330,6 @@
         </com.google.android.material.card.MaterialCardView>
     </ScrollView>
 
-    <!-- Alt Butonlar -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"

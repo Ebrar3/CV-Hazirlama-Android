@@ -5,7 +5,6 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 
-// ATS anahtar kelime analiz sınıfı
 public class AtsAnalyzer {
 
     public static class AtsResult {

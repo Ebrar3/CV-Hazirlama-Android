@@ -4,7 +4,6 @@ import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 
-// CV veri modeli ve kalite skoru hesaplama
 public class CvModel implements Serializable {
     public String adSoyad = "";
     public String unvan = "";
@@ -38,7 +37,6 @@ public class CvModel implements Serializable {
     public int hedefPozisyonIndex = 0;
     public String ozelAnahtarKelimeler = "";
 
-    // 0-100 arası CV kalite skoru
     public int hesaplaCvSkoru() {
         int skor = 0;
 

@@ -5,7 +5,6 @@ import android.content.Context;
 import android.content.Intent;
 import android.widget.Toast;
 
-// PDF oluşturma yayın alıcısı
 public class CvPdfBroadcastReceiver extends BroadcastReceiver {
 
     public static final String ACTION_PDF_OLUSTURULDU = "com.ebrar.cvhazirlama.ACTION_PDF_OLUSTURULDU";
